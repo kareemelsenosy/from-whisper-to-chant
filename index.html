@@ -335,7 +335,7 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
       <button type="button" id="lens-gramsci" data-lens="gramsci" aria-pressed="false">Gramsci</button>
       <button type="button" id="lens-both" data-lens="both" aria-pressed="true">Both</button>
     </div>
-    <button type="button" class="snd" id="snd" aria-pressed="false">♪ Sound off</button>
+    <button type="button" class="snd" id="snd" aria-pressed="true">♪ Sound on</button>
     <div class="vu" id="vu" aria-hidden="true"></div>
   </div>
 </header>
@@ -362,11 +362,11 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
       <h1><span class="title-w">From whisper</span><span class="title-c">to chant</span><span class="title-ar" lang="ar" dir="rtl">من الهمس للهتاف</span></h1>
       <p class="narr">A journey through Egypt's revolution, told by its sound: jokes whispered in taxis, songs the censor banned, a square that sang until a president fell, and the silence the state forced afterward.</p>
       <div class="row">
-        <button type="button" class="btn red" id="begin">▶ Begin the journey with sound</button>
-        <button type="button" class="btn ghost" id="begin-quiet">Begin in silence</button>
+        <button type="button" class="btn red" id="begin">▶ Begin the journey</button>
+        <button type="button" class="btn ghost" id="begin-quiet">Begin without sound</button>
       </div>
       <span class="scroll-cue"><i></i>Scroll to travel from 1965 to 2020. Headphones help.</span>
-      <p class="label" style="text-transform:none;letter-spacing:.02em;line-height:1.5;max-width:60ch">Soundtrack: <b style="color:var(--ink)">"Ya El Midan"</b> (<span lang="ar">يا الميدان</span>, "Oh Square"), Cairokee &amp; Aida El Ayouby, 2011. It fades out whenever a section has its own song, and comes back when you move on.</p>
+      <p class="label" style="text-transform:none;letter-spacing:.02em;line-height:1.5;max-width:60ch">Soundtrack: <b style="color:var(--ink)">"Ya El Midan"</b> (<span lang="ar">يا الميدان</span>, "Oh Square"), Cairokee &amp; Aida El Ayouby, 2011. Sound is on. It fades out whenever a section has its own song, and comes back when you move on.</p>
     </div>
     <p class="credit">Still: CEREMONY, <a href="https://www.youtube.com/watch?v=501lCZLSovY" target="_blank" rel="noopener">Port Said Stadium Massacre 2012: The Road to Tragedy, Part 1</a> (YouTube)</p>
   </div>
@@ -856,7 +856,7 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
   function setVol(v) { bars.forEach(function (b, i) { b.classList.toggle('on', i < v); }); }
 
   /* ---------- Audio ---------- */
-  var ctx = null, master = null, tracks = {}, soundOn = false, chantLevel = 0, songOn = null, ytOK = false;
+  var ctx = null, master = null, tracks = {}, soundOn = true, chantLevel = 0, songOn = null, ytOK = false;
   var sndBtn = document.getElementById('snd');
   function mkTrack(src) {
     var el = new Audio(src); el.loop = true; el.preload = 'auto';
@@ -916,8 +916,23 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
     if (on && cur >= 0) autoSong(stations[cur]);
   }
   sndBtn.addEventListener('click', function () { setSound(!soundOn); });
+  // Sound is on by default. Browsers only allow audio after the visitor's first click, tap or key,
+  // so the sound is (re)started on that first gesture, wherever it lands.
+  var kicked = false;
+  function kick(e) {
+    if (kicked) return; kicked = true;
+    ['pointerdown', 'keydown', 'touchend'].forEach(function (t) { document.removeEventListener(t, kick, true); });
+    if (e && e.target && e.target.closest && e.target.closest('#snd, #begin-quiet, #dockhide')) return;
+    if (!soundOn) return;
+    initAudio(); if (ctx && ctx.state === 'suspended') ctx.resume(); setMaster(); applySound(curSound);
+    Object.keys(tracks).forEach(function (k) { var pr = tracks[k].el.play(); if (pr && pr.catch) pr.catch(function () {}); });
+    if (bgReady) { try { bg.unMute(); } catch (x) {} bgVol = 0; syncBg(); }
+    if (songOn && songOn._p && songOn._ready) { var st = songOn._p.getPlayerState(); if (st !== 1 && st !== 3) songOn._p.playVideo(); }
+    else if (cur >= 0) autoSong(stations[cur]);
+  }
+  ['pointerdown', 'keydown', 'touchend'].forEach(function (t) { document.addEventListener(t, kick, true); });
   function startJourney(withSound) {
-    if (withSound) setSound(true);
+    if (withSound) setSound(true); else setSound(false);
     stations[1].scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth' });
   }
   document.getElementById('begin').addEventListener('click', function () { startJourney(true); });
@@ -957,14 +972,17 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
     dockState.innerHTML = !soundOn ? 'Sound is off' : songOn ? 'Paused while <b>' + songOn.getAttribute('data-name') + '</b> plays' : t === 0 ? 'Quiet for this moment' : t < 40 ? 'Playing, quietly' : 'Playing';
   }
 
+  function hint() {
+    if (!kicked && soundOn && bgReady && bgTarget() > 0 && bgState() !== 1 && bgState() !== 3) dockState.innerHTML = '<b>Tap anywhere</b> to start the music';
+  }
   function loadYT() {
     if (!EMBED) return;
     window.onYouTubeIframeAPIReady = function () {
-      ytOK = true; showDock();
+      ytOK = true; showDock(); if (soundOn) { initAudio(); setMaster(); }
       bg = new YT.Player('bgplayer', {
         videoId: BG_ID, host: 'https://www.youtube-nocookie.com',
         playerVars: { rel: 0, modestbranding: 1, playsinline: 1, loop: 1, playlist: BG_ID },
-        events: { onReady: function () { bgReady = true; bg.setVolume(0); syncBg(); } }
+        events: { onReady: function () { bgReady = true; bg.setVolume(0); syncBg(); setTimeout(hint, 2500); } }
       });
     };
     var t = document.createElement('script'); t.src = 'https://www.youtube.com/iframe_api'; t.async = true;
