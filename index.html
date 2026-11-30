@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="A guided walk through Egypt's 2011 revolution, from whispered jokes to the chants of Tahrir to forced silence. Creative Response 2 for The Art of Revolution (NYU Abu Dhabi) by Kareem Elsenosy.">
+<meta name="description" content="A journey through Egypt's 2011 revolution, from whispered jokes to the chants of Tahrir to forced silence. Creative Response 2 for The Art of Revolution (NYU Abu Dhabi) by Kareem Elsenosy.">
 <meta property="og:title" content="From Whisper to Chant">
 <meta property="og:description" content="Egypt's revolution, told by its sound. Read through James Scott and Antonio Gramsci.">
-<meta property="og:image" content="feb11.jpg">
+<meta property="og:image" content="https://from-whisper-to-chant.vercel.app/feb11.jpg">
+<meta name="theme-color" content="#0D0C0B">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -16,16 +17,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@100..900&family=Lalezar&family=Permanent+Marker&family=Readex+Pro:wght@200..700&display=swap">
 <style>
-/* Layout: a guided film in 20 full-screen scenes (Act I whisper, Act II chant, Act III silence). Scott and Gramsci ride along as two guides in a side panel; the VU meter and real crowd audio follow the story's volume. Deliberately one dark visual world: Tahrir at night. */
+/* Layout: one continuous journey. A fixed, crossfading photo backdrop sits behind everything; story "stations" scroll over it; a timeline spine on the left fills with the years as you travel from 1965 to 2020; the crowd audio follows the volume of each station. Deliberately one dark visual world: Tahrir at night. */
 :root {
   --bg: #0D0C0B;
-  --panel: rgba(22, 20, 18, .78);
+  --card: rgba(16, 15, 13, .84);
   --ink: #F1ECE4;
-  --dim: #B4ACA1;
-  --faint: #6F685F;
-  --line: rgba(241, 236, 228, .16);
+  --dim: #B6AEA3;
+  --faint: #756E64;
+  --line: rgba(241, 236, 228, .15);
   --red: #E4253F;
-  --red-deep: #B3122A;
   --kraft: #C9A473;
   --kraft-ink: #1E1408;
   --scott: #E9D8B4;
@@ -35,17 +35,13 @@
   --arabic: "Readex Pro", "Geeza Pro", "Noto Sans Arabic", sans-serif;
   --marker: "Permanent Marker", "Comic Sans MS", cursive;
   --marker-ar: "Lalezar", "Geeza Pro", "Noto Sans Arabic", sans-serif;
+  --spine: 92px;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html { scroll-snap-type: y proximity; scroll-behavior: smooth; }
 html, body { overflow-x: clip; }
-body { background: var(--bg); color: var(--ink); font: 300 17px/1.6 var(--body); margin: 0; }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
-body::after { /* film grain */
-  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 25; opacity: .07;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-}
+body { background: var(--bg); color: var(--ink); font: 300 17px/1.62 var(--body); margin: 0; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 40; background: var(--bg); }
 h1, h2, h3 { margin: 0; text-wrap: balance; }
 p { margin: 0; }
 a { color: inherit; text-decoration-color: var(--red); text-underline-offset: 3px; }
@@ -54,78 +50,82 @@ button { font-family: var(--body); }
 [lang="ar"] { font-family: var(--arabic); }
 .label { font: 500 12px/1.3 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
 
+/* ---------- Fixed backdrop ---------- */
+.backdrop { position: fixed; inset: 0; z-index: -3; background: #070606; }
+.backdrop div { position: absolute; inset: -4%; background: center / cover no-repeat; opacity: 0; transition: opacity 1.4s ease, transform 12s linear; transform: scale(1.02); }
+.backdrop div.on { opacity: 1; transform: scale(1.1); }
+.backdrop div.bw { filter: grayscale(1) contrast(1.1); }
+.veil { position: fixed; inset: 0; z-index: -2; pointer-events: none; background: linear-gradient(90deg, rgba(10,9,8,.92) 0%, rgba(10,9,8,.66) 42%, rgba(10,9,8,.3) 100%); transition: background 1s; }
+body.dark-veil .veil { background: rgba(8,7,6,.9); }
+.grain { position: fixed; inset: 0; z-index: 30; pointer-events: none; opacity: .07;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
 /* ---------- Top bar ---------- */
-.top {
-  position: fixed; top: env(safe-area-inset-top, 0px); left: 0; right: 0; z-index: 20;
-  display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap;
+.top { position: fixed; top: env(safe-area-inset-top, 0px); left: 0; right: 0; z-index: 35;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap;
   padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
-  background: linear-gradient(180deg, rgba(13,12,11,.92), rgba(13,12,11,.55) 70%, rgba(13,12,11,0));
-}
-.brand { font: 800 16px/1 var(--display); letter-spacing: .16em; text-transform: uppercase; }
+  background: linear-gradient(180deg, rgba(10,9,8,.9), rgba(10,9,8,.5) 70%, transparent); }
+.brand { font: 800 15px/1 var(--display); letter-spacing: .16em; text-transform: uppercase; }
 .brand span { color: var(--red); }
-.acts { display: flex; gap: 6px; }
-.acts span { font: 700 12px/1 var(--display); letter-spacing: .18em; text-transform: uppercase; color: var(--faint); padding: 6px 9px; border: 1px solid transparent; border-radius: 999px; transition: .3s; }
-.acts span.on { color: var(--ink); border-color: var(--line); }
-.acts span.on[data-a="Chant"] { color: var(--red); border-color: var(--red); }
-.controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: rgba(0,0,0,.35); }
+.where { font: 700 13px/1 var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
+.where b { color: var(--ink); font-weight: 700; }
+.controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: rgba(0,0,0,.4); }
 .seg button { font: 500 13px/1 var(--body); color: var(--dim); background: transparent; border: 0; padding: 8px 12px; cursor: pointer; }
 .seg button + button { border-left: 1px solid var(--line); }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
-.snd { font: 500 13px/1 var(--body); color: var(--ink); background: rgba(0,0,0,.35); border: 1px solid var(--line); border-radius: 999px; padding: 8px 13px; cursor: pointer; }
+.snd { font: 500 13px/1 var(--body); color: var(--ink); background: rgba(0,0,0,.4); border: 1px solid var(--line); border-radius: 999px; padding: 8px 13px; cursor: pointer; }
 .snd[aria-pressed="true"] { border-color: var(--red); }
-.vu { display: flex; gap: 3px; align-items: flex-end; height: 24px; }
-.vu i { width: 6px; background: rgba(241,236,228,.14); border-radius: 1px; transition: background .2s; }
+.vu { display: flex; gap: 3px; align-items: flex-end; height: 22px; }
+.vu i { width: 5px; background: rgba(241,236,228,.14); border-radius: 1px; transition: background .2s; }
 .vu i.on { background: var(--ink); }
 .vu i.on.hot { background: var(--red); }
 
-/* ---------- Pager ---------- */
-.pager {
-  position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 20;
-  display: flex; align-items: center; gap: 8px; background: rgba(13,12,11,.82); border: 1px solid var(--line); border-radius: 999px; padding: 5px;
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-}
-.pager button { width: 40px; height: 40px; border-radius: 50%; border: 0; background: transparent; color: var(--ink); font-size: 18px; cursor: pointer; }
-.pager button:hover { background: rgba(241,236,228,.1); }
-.pager .n { font: 600 13px/1 var(--body); font-variant-numeric: tabular-nums; color: var(--dim); min-width: 56px; text-align: center; }
-.progress { position: fixed; left: 0; right: 0; bottom: 0; height: 3px; z-index: 21; background: rgba(241,236,228,.06); }
-.progress i { display: block; height: 100%; width: 0; background: var(--red); transition: width .4s; }
+/* ---------- Timeline spine ---------- */
+.spine { position: fixed; z-index: 34; top: 84px; bottom: 30px; left: max(18px, env(safe-area-inset-left, 0px)); width: 64px; }
+.spine::before { content: ""; position: absolute; left: 6px; top: 0; bottom: 0; width: 2px; background: rgba(241,236,228,.12); }
+.spine .fill { position: absolute; left: 6px; top: 0; width: 2px; height: 0; background: var(--red); transition: height .25s; }
+.spine a { position: absolute; left: 0; display: flex; align-items: center; gap: 8px; text-decoration: none; transform: translateY(-50%); }
+.spine a i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(241,236,228,.3); background: var(--bg); transition: .3s; }
+.spine a span { font: 700 12px/1 var(--display); letter-spacing: .08em; color: var(--faint); white-space: nowrap; transition: .3s; }
+.spine a.past i { border-color: var(--red); background: var(--red); }
+.spine a.now i { border-color: var(--ink); background: var(--ink); box-shadow: 0 0 0 5px rgba(228,37,63,.35); }
+.spine a.now span { color: var(--ink); font-size: 14px; }
 
-/* ---------- Scenes ---------- */
-.scene {
-  position: relative; min-height: 100svh; display: grid; align-items: center; overflow: hidden; scroll-snap-align: start;
-  padding-block: 96px 100px;
-  padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px));
-  isolation: isolate;
-}
-.bg { position: absolute; inset: -3%; z-index: -2; background: center / cover no-repeat; filter: brightness(.6) saturate(.9); transform: scale(1.02); transition: transform 14s linear; }
-.scene.active .bg { transform: scale(1.12); }
-.bg.bw { filter: grayscale(1) brightness(.5) contrast(1.15); }
-.bg.soft { filter: blur(3px) brightness(.32) saturate(.7); }
-.shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(95deg, rgba(13,12,11,.94) 0%, rgba(13,12,11,.72) 45%, rgba(13,12,11,.28) 100%); }
-.shade.full { background: rgba(13,12,11,.72); }
-.inner { position: relative; width: 100%; max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, .95fr); gap: 34px 48px; align-items: center; }
-.inner.solo { grid-template-columns: minmax(0, 1fr); max-width: 980px; }
-.stage { display: grid; gap: 20px; min-width: 0; }
+/* ---------- Journey ---------- */
+main { position: relative; }
+.station { position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center;
+  padding-block: 110px 90px;
+  padding-left: max(18px, calc(var(--spine) + env(safe-area-inset-left, 0px) + 20px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+.station.tall { min-height: 130svh; }
+.wrap { width: 100%; max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .9fr); gap: 32px 46px; align-items: center; }
+.wrap.solo { grid-template-columns: minmax(0, 1fr); max-width: 960px; }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-width: 0; }
+.reveal { transition: opacity .7s ease, transform .7s ease; }
+.js .reveal.pre { opacity: 0; transform: translateY(28px); }
 .kicker { font: 600 13px/1.3 var(--body); letter-spacing: .2em; text-transform: uppercase; color: var(--red); }
 .kicker.dim { color: var(--dim); }
-.h { font: 800 clamp(44px, 7vw, 92px)/.9 var(--display); text-transform: uppercase; letter-spacing: .005em; }
+.h { font: 800 clamp(42px, 6.6vw, 88px)/.92 var(--display); text-transform: uppercase; }
+.h.m { font-size: clamp(36px, 4.8vw, 62px); }
 .h .ar { display: block; font: 400 .5em/1.4 var(--marker-ar); text-transform: none; color: var(--dim); margin-top: 6px; }
-.narr { font-size: clamp(18px, 1.9vw, 22px); line-height: 1.55; max-width: 40ch; font-weight: 300; }
+.narr { font-size: clamp(18px, 1.85vw, 21px); line-height: 1.6; max-width: 42ch; }
 .narr b { font-weight: 600; }
-.credit { position: absolute; left: max(18px, env(safe-area-inset-left, 0px)); bottom: 22px; font-size: 11.5px; color: var(--faint); max-width: min(60ch, calc(100% - 220px)); line-height: 1.4; }
+.credit { font-size: 11.5px; line-height: 1.45; color: var(--faint); max-width: 72ch; grid-column: 1 / -1; }
+.credit a { text-decoration-color: var(--faint); }
 
-/* Act openers: volume as type */
-.act-word { font-family: var(--display); text-transform: uppercase; line-height: .82; }
-.act-word.whisper { font-weight: 100; font-size: clamp(64px, 12vw, 150px); letter-spacing: .14em; color: var(--dim); }
-.act-word.chant { font-weight: 900; font-size: clamp(110px, 25vw, 330px); color: var(--red); letter-spacing: -.01em; }
-.act-word.silence { font-weight: 900; font-size: clamp(80px, 17vw, 220px); color: transparent; -webkit-text-stroke: 1.5px var(--faint); letter-spacing: .04em; }
+/* Interludes: volume as type */
+.interlude { min-height: 120svh; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; text-align: center; overflow: hidden; padding-left: max(18px, calc(var(--spine) + 20px)); padding-right: 18px; }
+.interlude .word { font-family: var(--display); text-transform: uppercase; line-height: .8; transform: scale(var(--s, 1)); transition: transform .1s linear; }
+.word.whisper { font-weight: 100; font-size: clamp(52px, 12vw, 160px); letter-spacing: .14em; color: var(--dim); }
+.word.chant { font-weight: 900; font-size: clamp(96px, 22vw, 320px); color: var(--red); }
+.word.silence { font-weight: 900; font-size: clamp(64px, 16vw, 220px); color: transparent; -webkit-text-stroke: 1.5px var(--faint); letter-spacing: .04em; }
+.interlude .sub { margin-top: 26px; font-size: 18px; color: var(--dim); max-width: 40ch; margin-inline: auto; }
+.interlude .when { display: block; font: 600 13px/1 var(--body); letter-spacing: .22em; text-transform: uppercase; color: var(--faint); margin-bottom: 22px; }
 
-/* ---------- Guides panel ---------- */
+/* ---------- Guides ---------- */
 .guides { display: grid; gap: 10px; min-width: 0; }
-.guides .label { margin-bottom: 2px; }
-.g { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: start; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font: 800 15px/1 var(--display); letter-spacing: .04em; }
+.g { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 12px; align-items: start; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.av { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font: 800 14px/1 var(--display); letter-spacing: .04em; }
 .g-scott .av { background: var(--scott); color: #231a0b; }
 .g-gramsci .av { background: var(--gramsci); color: #fff; }
 .g-both .av { background: var(--ink); color: var(--bg); font-size: 20px; }
@@ -133,101 +133,113 @@ button { font-family: var(--body); }
 .g-scott b { color: var(--scott); }
 .g-gramsci b { color: var(--gramsci); }
 .g p { font-size: 15px; line-height: 1.5; }
-.g-both { border-color: rgba(228,37,63,.55); background: rgba(80,12,22,.6); }
+.g-both { border-color: rgba(228,37,63,.55); background: rgba(70,10,20,.72); }
 .g-both p { font-weight: 500; }
 body[data-lens="scott"] .g-gramsci, body[data-lens="scott"] .g-both,
 body[data-lens="gramsci"] .g-scott, body[data-lens="gramsci"] .g-both { display: none; }
 
 /* ---------- Buttons ---------- */
-.btn { font: 600 15px/1 var(--body); color: var(--bg); background: var(--ink); border: 0; border-radius: 999px; padding: 14px 20px; cursor: pointer; justify-self: start; }
+.btn { font: 600 15px/1 var(--body); color: var(--bg); background: var(--ink); border: 0; border-radius: 999px; padding: 14px 20px; cursor: pointer; }
 .btn.red { background: var(--red); color: #fff; }
-.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.btn.ghost { background: rgba(0,0,0,.35); color: var(--ink); border: 1px solid var(--line); }
+.btn.small { padding: 9px 14px; font-size: 13px; }
+.btn:disabled { opacity: .45; cursor: default; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
-/* ---------- Intro ---------- */
-.title-w { font: 120 clamp(34px, min(6vw, 9vh), 80px)/.95 var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
-.title-c { font: 900 clamp(72px, min(15vw, 22vh), 210px)/.82 var(--display); text-transform: uppercase; color: var(--red); }
-.title-ar { font: 400 clamp(28px, min(4.4vw, 6.5vh), 52px)/1.3 var(--marker-ar); }
-.meta-line { display: flex; flex-wrap: wrap; gap: 6px 18px; }
-.style-tag { display: inline-flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; border: 1px solid var(--line); border-radius: 14px; padding: 8px 14px; font-size: 14px; justify-self: start; background: rgba(0,0,0,.3); }
+/* ---------- Song player ---------- */
+.song { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 14px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); max-width: 560px; }
+.song .thumb { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; border: 0; padding: 0; cursor: pointer; background: radial-gradient(circle at 50% 50%, #2b2621 0 14%, #121110 15% 16%, #1b1917 17% 100%); }
+.song .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.song .thumb .pl { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: var(--red); display: grid; place-items: center; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+.song .thumb .pl::before { content: ""; margin-left: 4px; border-left: 14px solid #fff; border-top: 9px solid transparent; border-bottom: 9px solid transparent; }
+.song .t { font: 800 20px/1.1 var(--display); text-transform: uppercase; letter-spacing: .02em; }
+.song .t .ar { font: 500 15px/1.4 var(--arabic); text-transform: none; color: var(--dim); margin-inline-start: 6px; }
+.song .a { font-size: 13.5px; color: var(--dim); margin-top: 3px; }
+.song .yt { font-size: 12.5px; margin-top: 6px; display: inline-block; color: var(--dim); }
+.song.playing { grid-template-columns: minmax(0, 1fr); }
+.song.playing .thumb { display: none; }
+.song .frame { display: none; aspect-ratio: 16 / 9; width: 100%; border: 0; border-radius: 10px; background: #000; }
+.song.playing .frame { display: block; }
 
-/* ---------- Guides intro ---------- */
-.meet { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; }
-.meet .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: grid; gap: 10px; align-content: start; }
-.meet .card .av { width: 56px; height: 56px; font-size: 20px; }
-.meet h3 { font: 800 28px/1 var(--display); text-transform: uppercase; }
+/* ---------- Hero ---------- */
+.hero { min-height: 100svh; }
+.title-w { display: block; font: 120 clamp(34px, min(6vw, 9vh), 80px)/.95 var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+.title-c { display: block; font: 900 clamp(72px, min(15vw, 22vh), 210px)/.82 var(--display); text-transform: uppercase; color: var(--red); }
+.title-ar { display: block; font: 400 clamp(28px, min(4.4vw, 6.5vh), 52px)/1.3 var(--marker-ar); }
+.meta-line { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.scroll-cue { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; color: var(--dim); }
+.scroll-cue i { width: 22px; height: 34px; border: 2px solid var(--dim); border-radius: 12px; position: relative; }
+.scroll-cue i::after { content: ""; position: absolute; left: 50%; top: 6px; width: 4px; height: 7px; margin-left: -2px; border-radius: 2px; background: var(--dim); animation: cue 1.6s ease-in-out infinite; }
+@keyframes cue { 0% { transform: translateY(0); opacity: 1; } 80% { transform: translateY(11px); opacity: 0; } 100% { opacity: 0; } }
+
+/* ---------- Meet the guides ---------- */
+.meet { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 14px; }
+.meet .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: grid; gap: 10px; align-content: start; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.meet .card .av { width: 54px; height: 54px; font-size: 19px; }
+.meet h3 { font: 800 27px/1 var(--display); text-transform: uppercase; }
 .meet .book { font-size: 13.5px; color: var(--dim); }
-.meet .card.both { border-color: rgba(228,37,63,.6); background: rgba(80,12,22,.55); }
-.question { font: 700 clamp(26px, 3.6vw, 40px)/1.15 var(--display); text-transform: uppercase; max-width: 26ch; }
+.meet .card.both { border-color: rgba(228,37,63,.6); background: rgba(70,10,20,.7); }
+.question { font: 700 clamp(26px, 3.4vw, 40px)/1.15 var(--display); text-transform: uppercase; max-width: 28ch; }
 .question em { font-style: normal; color: var(--red); }
 
-/* ---------- Torch (hidden transcript) ---------- */
+/* ---------- Torch ---------- */
 .torch { position: relative; border-radius: 18px; border: 1px solid var(--line); background: #070706; min-height: 340px; overflow: hidden; cursor: crosshair; touch-action: none; --x: 50%; --y: 48%; --r: 150px; }
 .torch .layer { position: absolute; inset: 0; padding: 28px; display: grid; align-content: center; gap: 14px; }
-.torch .public { color: #3a3631; }
+.torch .public { color: #3d3934; }
 .torch .public p { font: 800 clamp(26px, 4vw, 44px)/1.1 var(--display); text-transform: uppercase; }
 .torch .public small { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
-.torch .hidden {
-  background: radial-gradient(circle at var(--x) var(--y), #2a2118 0, #15110c var(--r), transparent calc(var(--r) + 2px));
+.torch .hidden { background: radial-gradient(circle at var(--x) var(--y), #2a2118 0, #15110c var(--r), transparent calc(var(--r) + 2px));
   -webkit-mask-image: radial-gradient(circle at var(--x) var(--y), #000 calc(var(--r) - 30px), transparent var(--r));
-  mask-image: radial-gradient(circle at var(--x) var(--y), #000 calc(var(--r) - 30px), transparent var(--r));
-}
+  mask-image: radial-gradient(circle at var(--x) var(--y), #000 calc(var(--r) - 30px), transparent var(--r)); }
 .torch.all .hidden { -webkit-mask-image: none; mask-image: none; background: #15110c; }
-.torch .hidden .ar { font: 500 clamp(20px, 2.6vw, 28px)/1.6 var(--arabic); direction: rtl; text-align: right; color: var(--ink); }
+.torch .hidden .ar { font: 500 clamp(20px, 2.6vw, 28px)/1.6 var(--arabic); direction: rtl; text-align: right; }
 .torch .hidden .en { font-style: italic; color: var(--kraft); }
 .torch .hidden .note { font-size: 14px; color: var(--dim); }
-.torch-hint { font-size: 13px; color: var(--dim); }
 
-/* ---------- Cassette + censor ---------- */
-.cassette { position: relative; width: min(100%, 520px); aspect-ratio: 1.6; background: #1d1b19; border: 2px solid #34302b; border-radius: 16px; padding: 18px; display: grid; grid-template-rows: auto 1fr auto; gap: 10px; box-shadow: 0 20px 40px -20px #000; }
-.cassette .label-strip { background: #E9E1D2; color: #1a1612; border-radius: 6px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-.cassette .label-strip .t { font: 400 clamp(26px, 4vw, 38px)/1 var(--marker-ar); }
-.cassette .label-strip .s { font-size: 13px; }
+/* ---------- Cassette ---------- */
+.cassette { position: relative; overflow: hidden; width: min(100%, 500px); aspect-ratio: 1.6; background: #1d1b19; border: 2px solid #34302b; border-radius: 16px; padding: 18px; display: grid; grid-template-rows: auto 1fr auto; gap: 10px; box-shadow: 0 20px 40px -20px #000; }
+.cassette .strip { background: #E9E1D2; color: #1a1612; border-radius: 6px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.cassette .strip .t { font: 400 clamp(26px, 4vw, 38px)/1 var(--marker-ar); }
+.cassette .strip .s { font-size: 13px; }
 .cassette .window { background: #0c0b0a; border-radius: 40px; display: flex; justify-content: space-around; align-items: center; }
-.reel { width: 22%; aspect-ratio: 1; border-radius: 50%; border: 6px dotted #5b544b; }
-.scene.active .reel { animation: spin 3s linear infinite; }
-.cassette.stamped .reel { animation: none !important; }
+.reel { width: 22%; aspect-ratio: 1; border-radius: 50%; border: 6px dotted #5b544b; animation: spin 3s linear infinite; }
+.cassette.stamped .reel { animation: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .cassette .foot { font-size: 12px; color: var(--faint); text-align: center; letter-spacing: .1em; }
-.stamp { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-12deg) scale(2.4); opacity: 0; border: 5px solid var(--red); color: var(--red); padding: 6px 18px; border-radius: 8px; text-align: center; transition: transform .25s cubic-bezier(.2,1.6,.4,1), opacity .15s; pointer-events: none; background: rgba(13,12,11,.15); }
+.stamp { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-12deg) scale(2.4); opacity: 0; border: 5px solid var(--red); color: var(--red); padding: 6px 18px; border-radius: 8px; text-align: center; transition: transform .25s cubic-bezier(.2,1.6,.4,1), opacity .15s; pointer-events: none; background: rgba(13,12,11,.2); }
 .stamp .ar { font: 400 48px/1 var(--marker-ar); display: block; }
 .stamp .en { font: 900 22px/1 var(--display); letter-spacing: .3em; }
 .cassette.stamped .stamp { opacity: .95; transform: translate(-50%, -50%) rotate(-12deg) scale(1); }
 
 /* ---------- Join the chant ---------- */
-.chant-box { position: relative; min-height: 360px; border-radius: 18px; border: 1px solid var(--line); overflow: hidden; display: grid; place-items: center; text-align: center; padding: 26px; background: rgba(0,0,0,.4); }
+.chant-box { position: relative; min-height: 340px; border-radius: 18px; border: 1px solid var(--line); overflow: hidden; display: grid; place-items: center; text-align: center; padding: 26px; background: rgba(0,0,0,.55); }
 .echo { position: absolute; inset: -20px; display: grid; align-content: space-around; pointer-events: none; opacity: 0; transition: opacity .5s; }
 .echo span { font: 400 30px/1 var(--marker-ar); color: var(--red); white-space: nowrap; opacity: .25; }
 .echo span:nth-child(odd) { transform: translateX(-12%); }
-.chant-line { position: relative; font: 400 calc(18px + var(--lvl, 0) * 8px)/1.25 var(--marker-ar); color: var(--ink); transition: font-size .35s cubic-bezier(.2,1.4,.4,1), color .3s; }
+.chant-line { position: relative; font: 400 calc(18px + var(--lvl, 0) * 7.5px)/1.25 var(--marker-ar); transition: font-size .35s cubic-bezier(.2,1.4,.4,1); }
 .chant-en { position: relative; font-size: 15px; color: var(--dim); margin-top: 8px; }
 .voices { position: relative; font: 900 clamp(40px, 6vw, 64px)/1 var(--display); font-variant-numeric: tabular-nums; margin-top: 18px; }
 .voices small { display: block; font: 500 12px/1.4 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
-.chant-done { position: relative; margin-top: 14px; font-weight: 500; color: var(--ink); min-height: 1.5em; }
+.chant-done { position: relative; margin-top: 14px; font-weight: 500; min-height: 1.5em; }
 
 /* ---------- Sign ---------- */
-.sign { background: var(--kraft); color: var(--kraft-ink); padding: 26px 26px 22px; border-radius: 4px; transform: rotate(-2.2deg); box-shadow: 0 30px 50px -24px #000; max-width: 560px; display: grid; gap: 10px; }
-.sign .ar { font: 400 clamp(40px, 6.6vw, 74px)/1.2 var(--marker-ar); direction: rtl; text-align: right; }
+.sign { background: var(--kraft); color: var(--kraft-ink); padding: 26px 26px 22px; border-radius: 4px; transform: rotate(-2.2deg); box-shadow: 0 30px 50px -24px #000; max-width: 560px; display: grid; gap: 10px; animation: hold 2.6s ease-in-out infinite alternate; }
+.sign .ar { font: 400 clamp(38px, 6.4vw, 72px)/1.2 var(--marker-ar); direction: rtl; text-align: right; }
 .sign .en { font: 400 clamp(20px, 2.6vw, 28px)/1.3 var(--marker); }
-.scene.active .sign { animation: hold 2.4s ease-in-out infinite alternate; }
+.sign.tilt { transform: rotate(1.4deg); animation: none; }
 @keyframes hold { from { transform: rotate(-2.2deg) translateY(0); } to { transform: rotate(-1deg) translateY(-8px); } }
 
 /* ---------- Irhal steps ---------- */
-.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; counter-reset: s; }
-.steps button { text-align: left; background: rgba(0,0,0,.45); border: 1px solid var(--line); border-radius: 12px; padding: 12px; color: var(--dim); cursor: pointer; display: grid; gap: 6px; transition: .25s; font-size: 14px; line-height: 1.35; }
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.steps button { text-align: left; background: rgba(0,0,0,.5); border: 1px solid var(--line); border-radius: 12px; padding: 12px; color: var(--dim); cursor: pointer; display: grid; gap: 6px; transition: .25s; font-size: 14px; line-height: 1.35; }
 .steps button b { font: 800 22px/1 var(--display); color: var(--faint); }
-.steps button.on { color: var(--ink); border-color: var(--red); background: rgba(80,12,22,.55); }
+.steps button.on { color: var(--ink); border-color: var(--red); background: rgba(70,10,20,.7); }
 .steps button.on b { color: var(--red); }
 
-/* ---------- Framed photo ---------- */
-.photo { position: relative; margin: 0; border-radius: 6px; overflow: hidden; box-shadow: 0 30px 60px -30px #000; border: 1px solid var(--line); max-width: 100%; }
-.photo img { display: block; width: 100%; height: auto; }
-.photo figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 12px 8px; font-size: 11.5px; color: #d9d3ca; background: linear-gradient(transparent, rgba(0,0,0,.8)); }
-
-/* ---------- Wanted poster ---------- */
-.wanted { background: #E6DCC6; color: #2a1f12; border-radius: 4px; padding: 22px; width: min(100%, 420px); display: grid; gap: 12px; text-align: center; box-shadow: 0 30px 60px -30px #000; transform: rotate(1.4deg); }
-.wanted .ar { font: 400 54px/1 var(--marker-ar); }
-.wanted .en { font: 900 30px/1 var(--display); letter-spacing: .2em; }
+/* ---------- Wanted ---------- */
+.wanted { background: #E6DCC6; color: #2a1f12; border-radius: 4px; padding: 22px; width: min(100%, 400px); display: grid; gap: 12px; text-align: center; box-shadow: 0 30px 60px -30px #000; transform: rotate(1.4deg); justify-self: center; }
+.wanted .ar { font: 400 52px/1 var(--marker-ar); }
+.wanted .en { font: 900 28px/1 var(--display); letter-spacing: .2em; text-transform: uppercase; }
 .wanted .frame { aspect-ratio: 4 / 3.4; border: 3px dashed #8c7b62; border-radius: 4px; display: grid; place-items: center; background: #d8ccb2 center / cover no-repeat; position: relative; overflow: hidden; }
 .wanted .frame .q { font: 900 120px/1 var(--display); color: #a8977b; transition: opacity .4s; }
 .wanted .frame.filled { border-style: solid; border-color: #2a1f12; background-image: url(army.jpg); }
@@ -235,7 +247,7 @@ body[data-lens="gramsci"] .g-scott, body[data-lens="gramsci"] .g-both { display:
 .wanted .small { font-size: 13px; }
 
 /* ---------- Candles ---------- */
-.candles { display: grid; grid-template-columns: repeat(auto-fill, minmax(26px, 1fr)); gap: 8px 6px; max-width: 620px; }
+.candles { display: grid; grid-template-columns: repeat(auto-fill, minmax(26px, 1fr)); gap: 8px 6px; width: 100%; max-width: 620px; }
 .candle { position: relative; height: 40px; border: 0; background: transparent; cursor: pointer; padding: 0; }
 .candle::before { content: ""; position: absolute; left: 50%; bottom: 0; width: 10px; height: 22px; transform: translateX(-50%); background: linear-gradient(#ede4d3, #b9ad99); border-radius: 2px; }
 .candle::after { content: ""; position: absolute; left: 50%; bottom: 23px; width: 8px; height: 13px; transform: translateX(-50%) scale(.2); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: radial-gradient(circle at 50% 70%, #fff6c9 0, #ffc34d 45%, #ff7a1a 75%, transparent 76%); opacity: 0; transition: opacity .3s, transform .3s; }
@@ -255,39 +267,46 @@ body[data-lens="gramsci"] .g-scott, body[data-lens="gramsci"] .g-both { display:
 .wall.full .done { opacity: 1; }
 input[type="range"] { width: 100%; accent-color: var(--red); }
 
-/* ---------- Closing ---------- */
+/* ---------- Ending ---------- */
 .pull { font: 900 clamp(40px, 6.6vw, 86px)/.92 var(--display); text-transform: uppercase; color: var(--red); max-width: 16ch; }
 .close-body { display: grid; gap: 14px; max-width: 62ch; font-size: 18px; }
 .ask { background: var(--ink); color: var(--bg); border-radius: 18px; padding: 26px; display: grid; gap: 10px; }
 .ask .label { color: #6b645a; }
 .ask p { font: 700 clamp(24px, 3.2vw, 34px)/1.2 var(--display); text-transform: uppercase; }
-.cites { display: grid; gap: 7px; font-size: 13px; color: var(--dim); max-width: 100ch; }
+.cites { display: grid; gap: 7px; font-size: 13px; color: var(--dim); }
 .cites p { padding-left: 2em; text-indent: -2em; overflow-wrap: anywhere; }
-.cites h3 { font: 800 18px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); margin: 14px 0 4px; }
+.cites h3 { font: 800 18px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); margin: 16px 0 4px; }
+.cites a { color: var(--ink); }
 
-@media (max-width: 900px) {
-  .inner { grid-template-columns: minmax(0, 1fr); gap: 26px; }
-  .shade { background: linear-gradient(180deg, rgba(13,12,11,.55), rgba(13,12,11,.9) 40%, rgba(13,12,11,.95)); }
-  .acts { display: none; }
+@media (max-width: 980px) {
+  :root { --spine: 0px; }
+  .spine { display: none; }
+  .wrap { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .veil { background: rgba(10,9,8,.8); }
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .credit { position: static; grid-column: 1 / -1; max-width: none; margin-top: 10px; }
 }
 @media (max-width: 560px) {
-  .brand { display: none; }
-  .vu { display: none; }
-  .scene { padding-block: 120px 96px; }
+  .brand, .vu { display: none; }
+  .station { padding-block: 120px 80px; }
+  .song { grid-template-columns: 104px minmax(0, 1fr); }
   .torch { min-height: 380px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .bg, .scene.active .bg { transition: none; transform: none; }
-  .scene.active .reel, .scene.active .sign, .candle.lit::after { animation: none; }
+  .backdrop div { transition: opacity .3s; transform: none !important; }
+  .reveal { transition: none; }
+  .js .reveal.pre { opacity: 1; transform: none; }
+  .reel, .sign, .candle.lit::after, .scroll-cue i::after { animation: none; }
+  .interlude .word { transform: none !important; }
 }
 </style>
 
-<div class="top">
+<div class="backdrop" id="backdrop" aria-hidden="true"></div>
+<div class="veil" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="top">
   <div class="brand">From whisper <span>to chant</span></div>
-  <div class="acts" id="acts"><span data-a="Intro">Intro</span><span data-a="Whisper">Whisper</span><span data-a="Chant">Chant</span><span data-a="Silence">Silence</span></div>
+  <div class="where" id="where" aria-live="polite"><b>1965</b> · Whisper</div>
   <div class="controls">
     <div class="seg" role="group" aria-label="Which guide to listen to">
       <button type="button" id="lens-scott" data-lens="scott" aria-pressed="false">Scott</button>
@@ -297,34 +316,34 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
     <button type="button" class="snd" id="snd" aria-pressed="false">♪ Sound off</button>
     <div class="vu" id="vu" aria-hidden="true"></div>
   </div>
-</div>
+</header>
 
-<main id="scenes">
+<nav class="spine" id="spine" aria-label="Timeline"><span class="fill" id="spinefill"></span></nav>
 
-<!-- 0 · INTRO -->
-<section class="scene" data-act="Intro" data-vol="1" data-sound="none" id="start">
-  <div class="bg" style="background-image:url(intro.jpg)"></div><div class="shade"></div>
-  <div class="inner solo">
+<main id="journey">
+
+<!-- HERO -->
+<section class="station hero" data-bg="intro" data-vol="1" data-sound="none" data-year="Start" data-act="Begin">
+  <div class="wrap solo">
     <div class="stage">
       <div class="meta-line"><span class="label">Creative Response 2</span><span class="label">The Art of Revolution · CCOL-UH 1052</span><span class="label">Prof. Hanine Shehadeh</span><span class="label">Kareem Elsenosy</span></div>
-      <h1><span class="title-w" style="display:block">From whisper</span><span class="title-c" style="display:block">to chant</span><span class="title-ar" lang="ar" dir="rtl" style="display:block">من الهمس للهتاف</span></h1>
-      <p class="narr">A guided walk through Egypt's revolution, told by its sound: jokes whispered in taxis, songs the censor banned, a square that sang until a president fell, and the silence the state forced afterward.</p>
+      <h1><span class="title-w">From whisper</span><span class="title-c">to chant</span><span class="title-ar" lang="ar" dir="rtl">من الهمس للهتاف</span></h1>
+      <p class="narr">A journey through Egypt's revolution, told by its sound: jokes whispered in taxis, songs the censor banned, a square that sang until a president fell, and the silence the state forced afterward.</p>
       <div class="row">
-        <button type="button" class="btn red" id="begin">▶ Begin with sound</button>
-        <button type="button" class="btn ghost" data-go="1">Begin in silence</button>
+        <button type="button" class="btn red" id="begin">▶ Begin the journey with sound</button>
+        <button type="button" class="btn ghost" id="begin-quiet">Begin in silence</button>
       </div>
-      <p class="label" style="text-transform:none;letter-spacing:.04em">Use → and ← (or the arrows bottom right) to move between scenes. Headphones help.</p>
+      <span class="scroll-cue"><i></i>Scroll to travel from 1965 to 2020. Headphones help.</span>
     </div>
+    <p class="credit">Still: CEREMONY, <a href="https://www.youtube.com/watch?v=501lCZLSovY" target="_blank" rel="noopener">Port Said Stadium Massacre 2012: The Road to Tragedy, Part 1</a> (YouTube)</p>
   </div>
-  <p class="credit">Still: CEREMONY, <i>Port Said Stadium Massacre 2012: The Road to Tragedy</i>, Part 1 (YouTube)</p>
 </section>
 
-<!-- 1 · GUIDES -->
-<section class="scene" data-act="Intro" data-vol="1" data-sound="none">
-  <div class="bg soft" style="background-image:url(redcrowd.jpg)"></div><div class="shade full"></div>
-  <div class="inner solo">
+<!-- GUIDES -->
+<section class="station" data-bg="redcrowd" data-dark="1" data-vol="1" data-sound="none" data-year="Start" data-act="Your guides">
+  <div class="wrap solo reveal">
     <div class="stage">
-      <span class="kicker">Meet your two guides</span>
+      <span class="kicker">Before we set off: your two guides</span>
       <p class="question">How does a whisper become a revolution? <em>And why did the revolution go quiet?</em></p>
       <div class="meet">
         <div class="card">
@@ -344,7 +363,7 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
         <div class="card both">
           <span class="av" style="background:var(--ink);color:var(--bg)">+</span>
           <h3>Together</h3>
-          <p>Scott's story ends at the exact moment Gramsci's begins: the day the hidden transcript goes public. In every scene, switch between <b>Scott</b>, <b>Gramsci</b> and <b>Both</b> at the top. "Both" is my argument.</p>
+          <p>Scott's story ends at the exact moment Gramsci's begins: the day the hidden transcript goes public. All the way through, switch between <b>Scott</b>, <b>Gramsci</b> and <b>Both</b> at the top. "Both" is my argument.</p>
           <p class="book">Argumentative style: <b style="color:var(--ink)">creative synthesis</b></p>
         </div>
       </div>
@@ -352,35 +371,40 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
   </div>
 </section>
 
-<!-- 2 · ACT I opener: Sheikh Imam -->
-<section class="scene" data-act="Whisper" data-vol="2" data-sound="whisper">
-  <div class="bg bw" style="background-image:url(imam.jpg);background-position:70% 30%"></div><div class="shade"></div>
-  <div class="inner">
+<!-- INTERLUDE I -->
+<section class="interlude" data-bg="none" data-dark="1" data-vol="1" data-sound="whisper" data-year="1965" data-act="Whisper">
+  <div class="reveal"><span class="when">Act I · Before 2011</span><div class="word whisper" data-scale>Whisper</div><p class="sub">For decades, the real opinions of Egyptians lived where the state couldn't easily hear them.</p></div>
+</section>
+
+<!-- SHEIKH IMAM -->
+<section class="station" data-bg="imam" data-bw="1" data-vol="2" data-sound="whisper" data-year="1965" data-act="Whisper" data-tl="1965">
+  <div class="wrap reveal">
     <div class="stage">
-      <span class="kicker dim">Act I · Before 2011</span>
-      <div class="act-word whisper">Whisper</div>
-      <h2 class="h" style="font-size:clamp(34px,4.6vw,56px)">Sheikh Imam &amp; Ahmed Fouad Negm<span class="ar" lang="ar">الشيخ إمام وأحمد فؤاد نجم</span></h2>
-      <p class="narr">An oud player and a poet. In the 1960s and 70s they made songs that mocked Egypt's rulers, and their work kept landing them in jail. Their songs never left. Decades later, the people trying to bring down Mubarak sang them again.</p>
-      <a class="label" href="https://www.youtube.com/results?search_query=Sheikh+Imam+Ahmed+Fouad+Negm" target="_blank" rel="noopener" style="color:var(--ink)">Listen to them ↗</a>
+      <span class="kicker dim">1960s – 1970s</span>
+      <h2 class="h m">Sheikh Imam &amp; Ahmed Fouad Negm<span class="ar" lang="ar">الشيخ إمام وأحمد فؤاد نجم</span></h2>
+      <p class="narr">A blind oud player and a poet. Their songs mocked Egypt's rulers and kept landing them in jail. They never made it onto state radio, but they never went away either. Decades later, the people trying to bring down Mubarak sang them again.</p>
+      <div class="song" data-yt="J2Uy5o_rn_o">
+        <button type="button" class="thumb" aria-label="Play Masr Yamma Ya Bahiyya"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/J2Uy5o_rn_o/hqdefault.jpg" onerror="this.remove()"><span class="pl"></span></button>
+        <div><p class="t">Masr Yamma Ya Bahiyya <span class="ar" lang="ar">مصر يامة يا بهية</span></p><p class="a">Sheikh Imam · lyrics by Ahmed Fouad Negm</p><a class="yt" href="https://www.youtube.com/watch?v=J2Uy5o_rn_o" target="_blank" rel="noopener">Open on YouTube ↗</a></div>
+        <iframe class="frame" title="Masr Yamma Ya Bahiyya" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      </div>
     </div>
     <aside class="guides">
-      <span class="label">Your guides</span>
       <div class="g g-scott"><span class="av">JS</span><div><b>Scott</b><p>Songs passed around in private kept a counter-story alive for forty years.</p></div></div>
       <div class="g g-gramsci"><span class="av">AG</span><div><b>Gramsci</b><p>Intellectuals of the street: they put into words what poor Egyptians already felt.</p></div></div>
       <div class="g g-both"><span class="av">+</span><div><b>Together</b><p>The voice of 2011 wasn't invented in 2011. It had been rehearsed in a whisper for two generations.</p></div></div>
     </aside>
+    <p class="credit">Photo: Sheikh Imam, 1965. Unknown author, public domain, <a href="https://commons.wikimedia.org/wiki/File:Sheikh_Imam.gif" target="_blank" rel="noopener">Wikimedia Commons</a> · <a href="https://theworld.org/media/2024-01-12/egyptian-singer-and-poet-who-became-icons-dissent" target="_blank" rel="noopener">The World (2024)</a></p>
   </div>
-  <p class="credit">Photo: Sheikh Imam, 1965. Unknown author, public domain, via Wikimedia Commons · The World (2024)</p>
 </section>
 
-<!-- 3 · Torch: the hidden transcript -->
-<section class="scene" data-act="Whisper" data-vol="3" data-sound="whisper">
-  <div class="shade full" style="background:#0a0908"></div>
-  <div class="inner">
+<!-- TORCH -->
+<section class="station tall" data-bg="none" data-dark="1" data-vol="3" data-sound="whisper" data-year="1981–2011" data-act="Whisper" data-tl="1981">
+  <div class="wrap reveal">
     <div class="stage">
-      <span class="kicker dim">The hidden transcript · Mubarak era</span>
-      <h2 class="h" style="font-size:clamp(36px,5vw,64px)">What people said in public. And what they said in the taxi.</h2>
-      <div class="torch" id="torch" role="img" aria-label="A dark panel. The public message says everything is fine. Under a moving light, the hidden joke appears.">
+      <span class="kicker dim">The Mubarak years · 1981 – 2011</span>
+      <h2 class="h m">What people said in public. And what they said in the taxi.</h2>
+      <div class="torch" id="torch" role="img" aria-label="A dark panel. The public message says everything is fine. Under a moving light, a hidden joke appears.">
         <div class="layer public" aria-hidden="true">
           <small>The public transcript</small>
           <p>Everything is fine.</p>
@@ -393,94 +417,79 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
           <p class="note">Egyptians call themselves <i>ibn nukta</i>, son of the joke. Nasser reportedly had his secret police collect the jokes people told about him.</p>
         </div>
       </div>
-      <div class="row"><span class="torch-hint">Move your mouse or finger over the panel to listen in.</span><button type="button" class="btn ghost" id="torch-all" style="padding:9px 14px;font-size:13px">Show everything</button></div>
+      <div class="row"><span class="label" style="text-transform:none;letter-spacing:.03em">Move your mouse or finger over the panel to listen in.</span><button type="button" class="btn ghost small" id="torch-all">Show everything</button></div>
     </div>
     <aside class="guides">
-      <span class="label">Your guides</span>
       <div class="g g-scott"><span class="av">JS</span><div><b>Scott</b><p>The perfect hidden transcript: no author to arrest, and it's "just a joke."</p></div></div>
       <div class="g g-gramsci"><span class="av">AG</span><div><b>Gramsci</b><p>Each laugh cracks the regime's "common sense" that Mubarak is normal and permanent.</p></div></div>
       <div class="g g-both"><span class="av">+</span><div><b>Together</b><p>Every laugh was a private vote of no confidence. Millions of them told people they weren't alone.</p></div></div>
     </aside>
+    <p class="credit">Joke and notes: <a href="https://www.arabmediasociety.com/wp-content/uploads/2017/12/20140924113801_Khamis_HumorandPoliticalActivism_Final.pdf" target="_blank" rel="noopener">Anagondahalli &amp; Khamis (2014)</a>, from my Essay 1. The public slogans are an illustration.</p>
   </div>
-  <p class="credit">Joke and notes: Anagondahalli &amp; Khamis (2014), from my Essay 1. The public slogans are an illustration.</p>
 </section>
 
-<!-- 4 · Ezzay banned -->
-<section class="scene" data-act="Whisper" data-vol="3" data-sound="whisper">
-  <div class="shade full" style="background:radial-gradient(circle at 30% 50%, #1c1a17, #0a0908 70%)"></div>
-  <div class="inner">
+<!-- ULTRAS -->
+<section class="station" data-bg="flares" data-vol="6" data-sound="stands" data-year="2007" data-act="Whisper" data-tl="2007">
+  <div class="wrap reveal">
     <div class="stage">
-      <span class="kicker dim">Fall 2010</span>
-      <h2 class="h" style="font-size:clamp(36px,5vw,64px)">A love song the state couldn't allow</h2>
-      <p class="narr">Mohamed Mounir recorded <b>"Ezzay"</b> ("How?"), a love song to Egypt that asks how the country can treat its own people this way. Press the button and send it to the censor, the way every song had to go.</p>
-      <div class="cassette" id="cassette">
-        <div class="label-strip"><span class="t" lang="ar">إزاي</span><span class="s">Mohamed Mounir · 2010</span></div>
-        <div class="window"><span class="reel"></span><span class="reel"></span></div>
-        <div class="foot">SIDE A · LOVE SONG FOR EGYPT</div>
-        <div class="stamp"><span class="ar" lang="ar">ممنوع</span><span class="en">BANNED</span></div>
-      </div>
-      <div class="row"><button type="button" class="btn" id="censor">Send to the censor</button><a class="label" href="https://www.youtube.com/results?search_query=Mohamed+Mounir+Ezzay" target="_blank" rel="noopener" style="color:var(--ink)">Listen ↗</a></div>
-    </div>
-    <aside class="guides">
-      <span class="label">Your guides</span>
-      <div class="g g-scott"><span class="av">JS</span><div><b>Scott</b><p>The censor understood exactly what the song meant, even though it never said it outright.</p></div></div>
-      <div class="g g-gramsci"><span class="av">AG</span><div><b>Gramsci</b><p>The censor is hegemony's gatekeeper. It decides what counts as acceptable.</p></div></div>
-      <div class="g g-both"><span class="av">+</span><div><b>Together</b><p>When a regime bans a love song, the hidden transcript is already close to the surface.</p></div></div>
-    </aside>
-  </div>
-  <p class="credit">Swedenburg, "Troubadours of Revolt," MERIP (2011)</p>
-</section>
-
-<!-- 5 · Ultras -->
-<section class="scene" data-act="Whisper" data-vol="6" data-sound="stands">
-  <div class="bg" style="background-image:url(flares.jpg)"></div><div class="shade"></div>
-  <div class="inner">
-    <div class="stage">
-      <span class="kicker dim">Founded 2007</span>
+      <span class="kicker dim">2007</span>
       <h2 class="h">The stands<span class="ar" lang="ar">أولتراس أهلاوي</span></h2>
-      <p class="narr">Ultras Ahlawy: drums, flares, giant banners, and chants against the police. Under Mubarak there were very few places where thousands of young Egyptians could gather and shout together. The stadium was one of them. <b>Can you hear it getting louder?</b></p>
+      <p class="narr">Al Ahly's fans organize as Ultras Ahlawy: drums, flares, banners the size of a whole stand, and chants against the police. Under Mubarak there were very few places where thousands of young Egyptians could gather and shout together. The stadium was one of them. <b>Listen: the crowd is getting closer.</b></p>
     </div>
     <aside class="guides">
-      <span class="label">Your guides</span>
       <div class="g g-scott"><span class="av">JS</span><div><b>Scott</b><p>An offstage space hiding in plain sight. Officially, it was just football.</p></div></div>
       <div class="g g-gramsci"><span class="av">AG</span><div><b>Gramsci</b><p>A school of organization: leaders, discipline and street experience that no political party had.</p></div></div>
       <div class="g g-both"><span class="av">+</span><div><b>Together</b><p>The stadium was where the square rehearsed.</p></div></div>
     </aside>
+    <p class="credit">Still: CEREMONY (YouTube) · Sound: Ultras Ahlawy in the stands, from TikTok · <a href="https://www.merip.org/2014/12/the-battle-of-egyptian-football-fans-against-dullness/" target="_blank" rel="noopener">Abd El-Hameed, MERIP (2014)</a></p>
   </div>
-  <p class="credit">Still: CEREMONY (YouTube) · Sound: Ultras Ahlawy in the stands, from TikTok · Abd El-Hameed, MERIP (2014)</p>
 </section>
 
-<!-- 6 · ACT II opener -->
-<section class="scene" data-act="Chant" data-vol="11" data-sound="chant">
-  <div class="bg" style="background-image:url(tahrir.jpg)"></div><div class="shade"></div>
-  <div class="inner">
+<!-- EZZAY -->
+<section class="station" data-bg="none" data-dark="1" data-vol="4" data-sound="whisper" data-year="2010" data-act="Whisper" data-tl="2010">
+  <div class="wrap reveal">
     <div class="stage">
-      <span class="kicker">Act II · 25 January – 11 February 2011</span>
-      <div class="act-word chant">Chant</div>
-      <p class="narr">On 25 January 2011, the whisper walked out into Tahrir Square. For eighteen days it was the loudest sound in Egypt.</p>
+      <span class="kicker dim">Fall 2010 · three months before Tahrir</span>
+      <h2 class="h m">A love song the state couldn't allow</h2>
+      <p class="narr">Mohamed Mounir recorded <b>"Ezzay"</b> ("How?"), a love song to Egypt that asks how the country can treat its own people this way. Every song had to pass the censor. Send it in.</p>
+      <div class="cassette" id="cassette">
+        <div class="strip"><span class="t" lang="ar">إزاي</span><span class="s">Mohamed Mounir · 2010</span></div>
+        <div class="window"><span class="reel"></span><span class="reel"></span></div>
+        <div class="foot">SIDE A · LOVE SONG FOR EGYPT</div>
+        <div class="stamp"><span class="ar" lang="ar">ممنوع</span><span class="en">BANNED</span></div>
+      </div>
+      <div class="row"><button type="button" class="btn" id="censor">Send to the censor</button></div>
+      <div class="song" data-yt="4GETehyPo2Y">
+        <button type="button" class="thumb" aria-label="Play Ezzay"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/4GETehyPo2Y/hqdefault.jpg" onerror="this.remove()"><span class="pl"></span></button>
+        <div><p class="t">Ezzay <span class="ar" lang="ar">إزاي</span></p><p class="a">Mohamed Mounir · official channel</p><a class="yt" href="https://www.youtube.com/watch?v=4GETehyPo2Y" target="_blank" rel="noopener">Open on YouTube ↗</a></div>
+        <iframe class="frame" title="Ezzay by Mohamed Mounir" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      </div>
     </div>
     <aside class="guides">
-      <span class="label">Your guides</span>
-      <div class="g g-scott"><span class="av">JS</span><div><b>Scott</b><p>The first time the hidden transcript is said in public, it spreads with shocking speed (202–27).</p></div></div>
-      <div class="g g-gramsci"><span class="av">AG</span><div><b>Gramsci</b><p>A "crisis of authority" begins (210): people stop agreeing to be ruled.</p></div></div>
-      <div class="g g-both"><span class="av">+</span><div><b>Together</b><p>Thirty years of whispering, said out loud in a single afternoon.</p></div></div>
+      <div class="g g-scott"><span class="av">JS</span><div><b>Scott</b><p>The censor understood exactly what the song meant, even though it never said it outright.</p></div></div>
+      <div class="g g-gramsci"><span class="av">AG</span><div><b>Gramsci</b><p>The censor is hegemony's gatekeeper. It decides what counts as acceptable.</p></div></div>
+      <div class="g g-both"><span class="av">+</span><div><b>Together</b><p>When a regime bans a love song, the hidden transcript is already close to the surface.</p></div></div>
     </aside>
+    <p class="credit"><a href="https://www.merip.org/2011/04/troubadours-of-revolt/" target="_blank" rel="noopener">Swedenburg, "Troubadours of Revolt," MERIP (2011)</a></p>
   </div>
-  <p class="credit">Still: CEREMONY (YouTube)</p>
 </section>
 
-<!-- 7 · Join the chant -->
-<section class="scene" data-act="Chant" data-vol="12" data-sound="voices" id="join">
-  <div class="bg soft" style="background-image:url(capo.jpg)"></div><div class="shade full"></div>
-  <div class="inner">
+<!-- INTERLUDE II -->
+<section class="interlude" data-bg="tahrir" data-vol="11" data-sound="chant" data-year="25 Jan 2011" data-act="Chant" data-tl="Jan 2011">
+  <div class="reveal"><span class="when" style="color:var(--red)">Act II · 25 January 2011</span><div class="word chant" data-scale>Chant</div><p class="sub" style="color:var(--ink)">The whisper walked out into Tahrir Square. For eighteen days it was the loudest sound in Egypt.</p></div>
+</section>
+
+<!-- JOIN THE CHANT -->
+<section class="station tall" data-bg="capo" data-dark="1" data-vol="12" data-sound="voices" data-year="25 Jan 2011" data-act="Chant" id="join">
+  <div class="wrap reveal">
     <div class="stage">
       <span class="kicker">Your turn</span>
-      <h2 class="h" style="font-size:clamp(36px,5vw,64px)">Add your voice</h2>
+      <h2 class="h m">Add your voice</h2>
       <div class="chant-box" id="chantbox" style="--lvl:0">
         <div class="echo" id="echo" aria-hidden="true"></div>
         <div>
           <p class="chant-line" lang="ar" dir="rtl">الشعب يريد إسقاط النظام</p>
-          <p class="chant-en">"The people want the fall of the regime." First heard in Tunisia, then everywhere in Tahrir.</p>
+          <p class="chant-en">"The people want the fall of the regime." First heard in Tunisia weeks earlier, then everywhere in Tahrir.</p>
           <p class="voices"><span id="vcount">1</span><small id="vlabel">voice, whispering</small></p>
           <p class="chant-done" id="vdone"></p>
         </div>
@@ -488,42 +497,35 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
       <div class="row"><button type="button" class="btn red" id="addvoice">+ Add voices</button><button type="button" class="btn ghost" id="resetvoice">Start again</button></div>
     </div>
     <aside class="guides">
-      <span class="label">Your guides</span>
       <div class="g g-scott"><span class="av">JS</span><div><b>Scott</b><p>Everyone hears their own private thought said out loud, and joins in.</p></div></div>
       <div class="g g-gramsci"><span class="av">AG</span><div><b>Gramsci</b><p>"The people" naming itself, in public, as one shared will.</p></div></div>
       <div class="g g-both"><span class="av">+</span><div><b>Together</b><p>One sentence millions had only thought, now said by millions at once.</p></div></div>
     </aside>
+    <p class="credit"><a href="https://en.wikipedia.org/wiki/Ash-sha%CA%BBb_yur%C4%ABd_isq%C4%81%E1%B9%AD_an-ni%E1%BA%93%C4%81m" target="_blank" rel="noopener">"Ash-shaʻb yurīd isqāṭ an-niẓām," Wikipedia</a> · Sound: Ultras Ahlawy, from TikTok</p>
   </div>
-  <p class="credit">"Ash-shaʻb yurīd isqāṭ an-niẓām," Wikipedia · Sound: Ultras Ahlawy, from TikTok</p>
 </section>
 
-<!-- 8 · Leave sign -->
-<section class="scene" data-act="Chant" data-vol="14" data-sound="chant">
-  <div class="bg" style="background-image:url(leave.jpg);background-position:center 40%"></div><div class="shade"></div>
-  <div class="inner">
+<!-- SIGN -->
+<section class="station" data-bg="leave" data-vol="14" data-sound="chant" data-year="Feb 2011" data-act="Chant" data-tl="Feb 2011">
+  <div class="wrap reveal">
     <div class="stage">
       <span class="kicker">January – February 2011</span>
-      <h2 class="h" style="font-size:clamp(36px,5vw,64px)">The joke goes public</h2>
-      <div class="sign">
-        <p class="ar" lang="ar">ارحل بقى، إيدي وجعتني!</p>
-        <p class="en">Leave already, my arm hurts!</p>
-      </div>
-      <p class="narr">The long jokes of the Mubarak years became short signs, held up in front of the world's cameras. Behind it: a real banner from Tahrir with one word, <b lang="ar">ارحل</b>, "Leave."</p>
+      <h2 class="h m">The joke goes public</h2>
+      <div class="sign"><p class="ar" lang="ar">ارحل بقى، إيدي وجعتني!</p><p class="en">Leave already, my arm hurts!</p></div>
+      <p class="narr">The long jokes of the Mubarak years became short signs, held up in front of the world's cameras. Behind it, a real banner from Tahrir with one word: <b lang="ar">ارحل</b>, "Leave."</p>
     </div>
     <aside class="guides">
-      <span class="label">Your guides</span>
       <div class="g g-scott"><span class="av">JS</span><div><b>Scott</b><p>The same contempt as the taxi joke, now on cardboard, in public.</p></div></div>
       <div class="g g-gramsci"><span class="av">AG</span><div><b>Gramsci</b><p>Ridicule breaks consent. It's hard to obey a man you're openly laughing at.</p></div></div>
       <div class="g g-both"><span class="av">+</span><div><b>Together</b><p>The whisper didn't disappear in Tahrir. It got a megaphone and a sense of humor.</p></div></div>
     </aside>
+    <p class="credit">Photo: "Leave" banner, Tahrir, 1 Feb 2011, Essam Sharaf, CC BY-SA 3.0, <a href="https://commons.wikimedia.org/wiki/File:2011_Egyptian_Protests_showing_%22Leave%22_Banner.jpg" target="_blank" rel="noopener">Wikimedia Commons</a> · Sign: Anagondahalli &amp; Khamis (2014); <a href="https://english.ahram.org.eg/News/5907.aspx" target="_blank" rel="noopener">Maher, Ahram Online (2011)</a></p>
   </div>
-  <p class="credit">Photo: "Leave" banner, Tahrir, 1 Feb 2011, Essam Sharaf, CC BY-SA 3.0, via Wikimedia Commons · Sign: Anagondahalli &amp; Khamis (2014); Maher, Ahram Online (2011)</p>
 </section>
 
-<!-- 9 · Ramy Essam -->
-<section class="scene" data-act="Chant" data-vol="16" data-sound="chant" id="irhal">
-  <div class="bg" style="background-image:url(ramy.jpg);background-position:60% 30%"></div><div class="shade"></div>
-  <div class="inner">
+<!-- RAMY ESSAM -->
+<section class="station tall" data-bg="ramy" data-vol="16" data-sound="chant" data-year="Feb 2011" data-act="Chant" id="irhal">
+  <div class="wrap reveal">
     <div class="stage">
       <span class="kicker">Early February 2011</span>
       <h2 class="h">Ramy Essam, "Irhal"<span class="ar" lang="ar">رامي عصام، ارحل</span></h2>
@@ -534,107 +536,112 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
         <button type="button"><b>3</b>A phone films it. One clip passes 600,000 views</button>
         <button type="button"><b>4</b>The square sings it back, louder</button>
       </div>
-      <a class="label" href="https://www.youtube.com/results?search_query=Ramy+Essam+Irhal+Tahrir" target="_blank" rel="noopener" style="color:var(--ink)">Listen to "Irhal" ↗</a>
+      <div class="song" data-yt="QrNIF4gLkvo">
+        <button type="button" class="thumb" aria-label="Play Irhal"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/QrNIF4gLkvo/hqdefault.jpg" onerror="this.remove()"><span class="pl"></span></button>
+        <div><p class="t">Irhal <span class="ar" lang="ar">ارحل</span></p><p class="a">Ramy Essam · official channel</p><a class="yt" href="https://www.youtube.com/watch?v=QrNIF4gLkvo" target="_blank" rel="noopener">Open on YouTube ↗</a></div>
+        <iframe class="frame" title="Irhal by Ramy Essam" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      </div>
     </div>
     <aside class="guides">
-      <span class="label">Your guides</span>
       <div class="g g-scott"><span class="av">JS</span><div><b>Scott</b><p>The crowd's own words, handed back as a song everyone could join.</p></div></div>
       <div class="g g-gramsci"><span class="av">AG</span><div><b>Gramsci</b><p>An organic intellectual: he came from inside the crowd and helped it understand itself.</p></div></div>
       <div class="g g-both"><span class="av">+</span><div><b>Together</b><p>Chant, tune, video, louder chant. This is how a whisper becomes a movement.</p></div></div>
     </aside>
+    <p class="credit">Photo: Ramy Essam, 2011, Lilian Wagdy, CC BY 2.0, <a href="https://commons.wikimedia.org/wiki/File:Ramy_Essam.jpg" target="_blank" rel="noopener">Wikimedia Commons</a> · <a href="https://www.merip.org/2011/04/troubadours-of-revolt/" target="_blank" rel="noopener">Swedenburg (2011)</a>; <a href="https://www.npr.org/2011/03/15/134538629/ramy-esam-the-singer-of-the-egyptian-revolution" target="_blank" rel="noopener">Inskeep, NPR (2011)</a></p>
   </div>
-  <p class="credit">Photo: Ramy Essam, 2011, Lilian Wagdy, CC BY 2.0, via Wikimedia Commons · Swedenburg (2011); Inskeep, NPR (2011)</p>
 </section>
 
-<!-- 10 · Battle of the Camel -->
-<section class="scene" data-act="Chant" data-vol="13" data-sound="camels">
-  <div class="bg" style="background-image:url(camels.jpg)"></div><div class="shade"></div>
-  <div class="inner">
+<!-- CAMELS -->
+<section class="station" data-bg="camels" data-vol="13" data-sound="camels" data-year="2 Feb 2011" data-act="Chant">
+  <div class="wrap reveal">
     <div class="stage">
       <span class="kicker">2 February 2011</span>
       <h2 class="h">The Battle of the Camel</h2>
       <p class="narr">Men on camels and horses charged into the square to break it. The Ultras were on the front lines. Everything they had practiced in the stands, the discipline, the leaders, years of facing the police, they brought to the square.</p>
     </div>
     <aside class="guides">
-      <span class="label">Your guides</span>
       <div class="g g-scott"><span class="av">JS</span><div><b>Scott</b><p>Once the transcript is public there is no going back. People defend it with their bodies.</p></div></div>
       <div class="g g-gramsci"><span class="av">AG</span><div><b>Gramsci</b><p>The fans brought what a party would have brought: organization.</p></div></div>
       <div class="g g-both"><span class="av">+</span><div><b>Together</b><p>The stands had rehearsed for this day without knowing it.</p></div></div>
     </aside>
+    <p class="credit">Still: CEREMONY (YouTube) · <a href="https://english.ahram.org.eg/News/33702.aspx" target="_blank" rel="noopener">"The Ultras and the Egyptian Revolution," Ahram Online (2012)</a></p>
   </div>
-  <p class="credit">Still: CEREMONY (YouTube) · "The Ultras and the Egyptian Revolution," Ahram Online (2012)</p>
 </section>
 
-<!-- 11 · 11 February -->
-<section class="scene" data-act="Chant" data-vol="16" data-sound="victory">
-  <div class="bg" style="background-image:url(feb11.jpg);filter:brightness(.62) saturate(1)"></div><div class="shade"></div>
-  <div class="inner">
+<!-- 11 FEB -->
+<section class="station tall" data-bg="feb11" data-bright="1" data-vol="16" data-sound="victory" data-year="11 Feb 2011" data-act="Chant" data-tl="11 Feb">
+  <div class="wrap reveal">
     <div class="stage">
       <span class="kicker">11 February 2011 · Night</span>
-      <h2 class="h" style="font-size:clamp(48px,8vw,110px)">He's gone.</h2>
-      <p class="narr">Mubarak stepped down. Pop stars who had told protesters to go home had already been shouted out of the square. That night Tahrir was fireworks and flags. Cairokee had posted "Sout El Horeya" ("Voice of Freedom"), filmed inside the square, just the day before.</p>
-      <a class="label" href="https://www.youtube.com/results?search_query=Cairokee+Sout+El+Horeya" target="_blank" rel="noopener" style="color:var(--ink)">Listen to "Sout El Horeya" ↗</a>
+      <h2 class="h" style="font-size:clamp(52px,8.5vw,120px)">He's gone.</h2>
+      <p class="narr">Mubarak stepped down. Pop stars who had told protesters to go home had already been shouted out of the square. That night Tahrir was fireworks and flags. Cairokee had posted "Sout El Horeya," filmed inside the square, just the day before.</p>
+      <div class="song" data-yt="_c9NM76x_Ts">
+        <button type="button" class="thumb" aria-label="Play Sout El Horeya"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/_c9NM76x_Ts/hqdefault.jpg" onerror="this.remove()"><span class="pl"></span></button>
+        <div><p class="t">Sout El Horeya <span class="ar" lang="ar">صوت الحرية</span></p><p class="a">Cairokee with Hany Adel · 10 Feb 2011 · English subtitles</p><a class="yt" href="https://www.youtube.com/watch?v=_c9NM76x_Ts" target="_blank" rel="noopener">Open on YouTube ↗</a></div>
+        <iframe class="frame" title="Sout El Horeya by Cairokee" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      </div>
     </div>
     <aside class="guides">
-      <span class="label">Your guides</span>
       <div class="g g-scott"><span class="av">JS</span><div><b>Scott</b><p>The hidden transcript has won the day. Everyone is saying it now.</p></div></div>
       <div class="g g-gramsci"><span class="av">AG</span><div><b>Gramsci</b><p>The old order lost the people's consent. It had not lost its army. Who holds power now?</p></div></div>
       <div class="g g-both"><span class="av">+</span><div><b>Together</b><p>The whisper had won the argument. The question was who would win the power.</p></div></div>
     </aside>
+    <p class="credit">Photo: Tahrir Square on 11 February 2011, Jonathan Rashad, CC BY 2.0, <a href="https://commons.wikimedia.org/wiki/File:Tahrir_Square_on_February11.png" target="_blank" rel="noopener">Wikimedia Commons</a> · <a href="https://elcinema.com/en/press/678920553" target="_blank" rel="noopener">ElCinema (2011)</a>; <a href="https://egyptrevolution2011.ac.uk/items/show/7" target="_blank" rel="noopener">egyptrevolution2011.ac.uk</a></p>
   </div>
-  <p class="credit">Photo: Tahrir Square on 11 February 2011, Jonathan Rashad, CC BY 2.0, via Wikimedia Commons · ElCinema (2011); Cairokee (2011) · Sound: stadium crowd, from TikTok</p>
 </section>
 
-<!-- 12 · Army chant -->
-<section class="scene" data-act="Chant" data-vol="9" data-sound="army">
-  <div class="bg" style="background-image:url(army.jpg);background-position:30% 40%"></div><div class="shade"></div>
-  <div class="inner">
+<!-- ARMY CHANT -->
+<section class="station" data-bg="army" data-vol="9" data-sound="army" data-year="11 Feb 2011" data-act="Chant">
+  <div class="wrap reveal">
     <div class="stage">
       <span class="kicker">The other chant</span>
-      <div class="sign" style="transform:rotate(1.4deg);max-width:600px">
-        <p class="ar" lang="ar" style="font-size:clamp(36px,5.4vw,62px)">الجيش والشعب إيد واحدة</p>
-        <p class="en">The army and the people are one hand</p>
-      </div>
-      <p class="narr">The square cheered the tanks. When Mubarak left, he handed power to the army. Listen. The volume is already dropping.</p>
+      <div class="sign tilt"><p class="ar" lang="ar" style="font-size:clamp(34px,5.2vw,60px)">الجيش والشعب إيد واحدة</p><p class="en">The army and the people are one hand</p></div>
+      <p class="narr">The square cheered the tanks. When Mubarak left, he handed power to the army. Listen: the crowd is already fading.</p>
     </div>
     <aside class="guides">
-      <span class="label">Your guides</span>
       <div class="g g-scott"><span class="av">JS</span><div><b>Scott</b><p>Not every public chant is a hidden transcript. This one repeated the state's own story.</p></div></div>
       <div class="g g-gramsci"><span class="av">AG</span><div><b>Gramsci</b><p>The army kept "an aura of being a national and popular force" (De Smet 206). Consent moved to the generals.</p></div></div>
       <div class="g g-both"><span class="av">+</span><div><b>Together</b><p>The square found its voice but not its leader, so it handed the microphone to the army.</p></div></div>
     </aside>
+    <p class="credit">Photo: Tahrir Square, 29 Jan 2011, Alisdare Hickson, CC BY-SA 2.0, <a href="https://commons.wikimedia.org/wiki/File:Tahrir_Square_29_January_2011_-_%22The_people_and_the_army_are_one_hand%22_(40339040312).jpg" target="_blank" rel="noopener">Wikimedia Commons</a> · <a href="https://library.oapen.org/bitstream/20.500.12657/26028/1/1004057.pdf" target="_blank" rel="noopener">De Smet, <i>Gramsci on Tahrir</i> (2016)</a></p>
   </div>
-  <p class="credit">Photo: Tahrir Square, 29 Jan 2011, Alisdare Hickson, CC BY-SA 2.0, via Wikimedia Commons · De Smet, <i>Gramsci on Tahrir</i> (2016)</p>
 </section>
 
-<!-- 13 · ACT III opener: 9 March -->
-<section class="scene" data-act="Silence" data-vol="0" data-sound="cut">
-  <div class="shade full" style="background:#050505"></div>
-  <div class="inner">
+<!-- INTERLUDE III -->
+<section class="interlude" data-bg="none" data-dark="1" data-vol="0" data-sound="cut" data-year="9 Mar 2011" data-act="Silence" data-tl="Mar 2011">
+  <div class="reveal"><span class="when">Act III · 9 March 2011</span><div class="word silence" data-scale>Silence</div><p class="sub">Soldiers cleared Tahrir.</p></div>
+</section>
+
+<!-- ARREST -->
+<section class="station" data-bg="none" data-dark="1" data-vol="0" data-sound="silence" data-year="9 Mar 2011" data-act="Silence">
+  <div class="wrap reveal">
     <div class="stage">
-      <span class="kicker dim">Act III · 9 March 2011</span>
-      <div class="act-word silence">Silence</div>
-      <p class="narr">Soldiers cleared Tahrir. They arrested Ramy Essam, the singer of "Irhal," took him into the Egyptian Museum, the building where Egypt keeps its history, cut off his hair and tortured him. He was 23.</p>
+      <span class="kicker dim">9 March 2011</span>
+      <h2 class="h m">They arrested the singer</h2>
+      <p class="narr">Soldiers took Ramy Essam, the voice of "Irhal," into the Egyptian Museum, the building where Egypt keeps its history. They cut off his hair and tortured him. He was 23.</p>
     </div>
     <aside class="guides">
-      <span class="label">Your guides</span>
       <div class="g g-scott"><span class="av">JS</span><div><b>Scott</b><p>Power answers a public declaration by punishing whoever said it first.</p></div></div>
       <div class="g g-gramsci"><span class="av">AG</span><div><b>Gramsci</b><p>A state that can no longer lead falls back on simply ruling, by force (275–76).</p></div></div>
       <div class="g g-both"><span class="av">+</span><div><b>Together</b><p>You arrest the singer when you can't arrest the song.</p></div></div>
     </aside>
+    <p class="credit"><a href="https://www.merip.org/2011/04/troubadours-of-revolt/" target="_blank" rel="noopener">Swedenburg (2011)</a>; <a href="https://www.npr.org/2011/03/15/134538629/ramy-esam-the-singer-of-the-egyptian-revolution" target="_blank" rel="noopener">Inskeep, NPR (2011)</a>; <a href="https://en.wikipedia.org/wiki/Ramy_Essam" target="_blank" rel="noopener">"Ramy Essam," Wikipedia</a></p>
   </div>
-  <p class="credit">Swedenburg (2011); Inskeep, NPR (2011); "Ramy Essam," Wikipedia</p>
 </section>
 
-<!-- 14 · Leader wanted -->
-<section class="scene" data-act="Silence" data-vol="1" data-sound="silence">
-  <div class="shade full" style="background:radial-gradient(circle at 70% 50%, #1b1814, #080707 70%)"></div>
-  <div class="inner">
+<!-- LEADER WANTED -->
+<section class="station tall" data-bg="none" data-dark="1" data-vol="1" data-sound="silence" data-year="Jun 2011" data-act="Silence" data-tl="Jun 2011">
+  <div class="wrap reveal">
     <div class="stage">
-      <span class="kicker dim">2011 · Cairokee's first album</span>
-      <h2 class="h" style="font-size:clamp(40px,6vw,76px)">Leader wanted</h2>
+      <span class="kicker dim">June 2011 · Cairokee's first album</span>
+      <h2 class="h m">Leader wanted</h2>
       <p class="narr">The band called its album <b lang="ar">مطلوب زعيم</b>, <i>Matloob Zaeem</i>, "Leader Wanted." It names what the square never had: an organization that could hold on to what eighteen days had won. Who filled the empty frame?</p>
-      <div class="row"><button type="button" class="btn" id="fill">Show who filled it</button></div>
+      <div class="row"><button type="button" class="btn" id="fillframe">Show who filled it</button></div>
+      <div class="song" data-yt="-sSopg5XBAQ">
+        <button type="button" class="thumb" aria-label="Play Matloob Zaeem"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/-sSopg5XBAQ/hqdefault.jpg" onerror="this.remove()"><span class="pl"></span></button>
+        <div><p class="t">Matloob Zaeem <span class="ar" lang="ar">مطلوب زعيم</span></p><p class="a">Cairokee · official audio</p><a class="yt" href="https://www.youtube.com/watch?v=-sSopg5XBAQ" target="_blank" rel="noopener">Open on YouTube ↗</a></div>
+        <iframe class="frame" title="Matloob Zaeem by Cairokee" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      </div>
     </div>
     <div class="wanted">
       <span class="ar" lang="ar">مطلوب زعيم</span>
@@ -642,172 +649,196 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
       <div class="frame" id="frame"><span class="q">?</span></div>
       <span class="small" id="framecap">Wanted: an organization that turns a shared will into lasting power.</span>
     </div>
-    <aside class="guides" style="grid-column:1 / -1;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))">
+    <aside class="guides" style="grid-column:1 / -1;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))">
       <div class="g g-scott"><span class="av">JS</span><div><b>Scott</b><p>Scott's story ends when the transcript goes public. He has little to say about what comes next.</p></div></div>
       <div class="g g-gramsci"><span class="av">AG</span><div><b>Gramsci</b><p>The empty frame is the modern prince (129). Without one, De Smet argues, the protesters mistook the army's takeover for leadership (207–08).</p></div></div>
       <div class="g g-both"><span class="av">+</span><div><b>Together</b><p>The songs built a shared will. They couldn't build the organization to carry it.</p></div></div>
     </aside>
+    <p class="credit"><a href="https://en.wikipedia.org/wiki/Cairokee" target="_blank" rel="noopener">"Cairokee," Wikipedia</a> · <a href="https://library.oapen.org/bitstream/20.500.12657/26028/1/1004057.pdf" target="_blank" rel="noopener">De Smet (2016)</a> · Frame photo: Alisdare Hickson, CC BY-SA 2.0</p>
   </div>
-  <p class="credit">Cairokee, <i>Matloob Zaeem</i> (2011) · De Smet (2016) · Frame photo: Alisdare Hickson, CC BY-SA 2.0</p>
 </section>
 
-<!-- 15 · Port Said candles -->
-<section class="scene" data-act="Silence" data-vol="0" data-sound="silence" id="candles-scene">
-  <div class="bg soft" style="background-image:url(tifo74.jpg)"></div><div class="shade full" style="background:rgba(8,7,6,.84)"></div>
-  <div class="inner">
+<!-- PORT SAID -->
+<section class="station tall" data-bg="tifo74" data-dim="1" data-vol="0" data-sound="silence" data-year="1 Feb 2012" data-act="Silence" data-tl="2012" id="candles-scene">
+  <div class="wrap reveal">
     <div class="stage">
       <span class="kicker dim">1 February 2012 · Port Said</span>
-      <h2 class="h" style="font-size:clamp(40px,6vw,76px)">74</h2>
-      <p class="narr">After an Al Ahly match, 74 people were killed. 72 of them were Ahly fans. Most were between 13 and 20. Many Ultras believe it was revenge for their chants against the police and the army. <b>Light a candle for each of them.</b></p>
+      <h2 class="h" style="font-size:clamp(64px,10vw,140px)">74</h2>
+      <p class="narr">After an Al Ahly match, 74 people were killed. Most of the dead were Ahly fans between 13 and 20. Many Ultras believe it was revenge for their chants against the police and the army. <b>Light a candle for each of them.</b></p>
       <div class="candles" id="candles" aria-label="74 candles"></div>
       <div class="row"><button type="button" class="btn" id="lightall">Light them all</button><span class="lit-count"><span id="litn">0</span> / 74</span></div>
       <div class="namecard" aria-live="polite"><p class="nm" id="nm"></p><p class="sub" id="nmsub">Tap a candle to see a name.</p></div>
     </div>
     <aside class="guides">
-      <span class="label">Your guides</span>
       <div class="g g-scott"><span class="av">JS</span><div><b>Scott</b><p>The stands were where the hidden transcript practiced. Empty them and the practice ends.</p></div></div>
       <div class="g g-gramsci"><span class="av">AG</span><div><b>Gramsci</b><p>Where consent failed, force arrived.</p></div></div>
       <div class="g g-both"><span class="av">+</span><div><b>Together</b><p>To silence a chant, empty the place where it's sung. (This was my first creative response, <i>Nobody Be Late</i>.)</p></div></div>
+      <p class="label" style="text-transform:none;letter-spacing:.02em;line-height:1.5">In 2015, Mohamed Salah wore number 74 at Fiorentina in their memory.</p>
     </aside>
+    <p class="credit">Background: "74 لن ننساكم" ("74, we won't forget you") memorial, Egyptian TV via TikTok · Names as published by Ultras Ahlawy (<a href="https://www.elbalad.news/294177" target="_blank" rel="noopener">El Balad, 2012</a>) · <a href="https://www.atlanticcouncil.org/blogs/menasource/the-port-said-massacre-a-photo-essay/" target="_blank" rel="noopener">Rashad, Atlantic Council (2014)</a> · <a href="https://en.wikipedia.org/wiki/Port_Said_Stadium_riot" target="_blank" rel="noopener">"Port Said Stadium riot," Wikipedia</a></p>
   </div>
-  <p class="credit">Background: "74 لن ننساكم" ("74, we won't forget you") memorial, Egyptian TV via TikTok · Names as published by Ultras Ahlawy (El Balad, 2012) · Rashad, Atlantic Council (2014); Abd El-Hameed, MERIP (2014)</p>
 </section>
 
-<!-- 16 · Paint over -->
-<section class="scene" data-act="Silence" data-vol="0" data-sound="silence">
-  <div class="shade full" style="background:#0a0908"></div>
-  <div class="inner">
+<!-- PAINT OVER -->
+<section class="station" data-bg="none" data-dark="1" data-vol="0" data-sound="silence" data-year="May 2015" data-act="Silence" data-tl="2015">
+  <div class="wrap reveal">
     <div class="stage">
       <span class="kicker dim">May 2015</span>
-      <h2 class="h" style="font-size:clamp(40px,6vw,76px)">Silence, by court order</h2>
+      <h2 class="h m">Silence, by court order</h2>
       <p class="narr">A Cairo court banned every Ultras group in Egypt. For years the league played in empty stadiums. Ultras Ahlawy later dissolved itself. You be the state: paint over the wall.</p>
       <div class="wall" id="wall"><div class="coat"></div><div class="done">Nothing to see here</div></div>
-      <label class="label" for="paint" style="text-transform:none;letter-spacing:.04em">Drag to paint it over</label>
+      <label class="label" for="paint" style="text-transform:none;letter-spacing:.03em">Drag to paint it over</label>
       <input type="range" id="paint" min="0" max="100" value="0">
     </div>
     <aside class="guides">
-      <span class="label">Your guides</span>
       <div class="g g-scott"><span class="av">JS</span><div><b>Scott</b><p>With nowhere to gather, the transcript goes back underground.</p></div></div>
       <div class="g g-gramsci"><span class="av">AG</span><div><b>Gramsci</b><p>The bureaucracy wins with paperwork, not arguments.</p></div></div>
       <div class="g g-both"><span class="av">+</span><div><b>Together</b><p>The state never had to win the argument the songs were making. It controlled the permit, the stage and the stadium.</p></div></div>
     </aside>
+    <p class="credit">Wall: still from CEREMONY (YouTube) · <a href="https://www.dailynewsegypt.com/2015/05/16/ultras-groups-banned-by-court-order/" target="_blank" rel="noopener">El-Fekki, Daily News Egypt (2015)</a></p>
   </div>
-  <p class="credit">Wall: still from CEREMONY (YouTube) · El-Fekki, Daily News Egypt (2015)</p>
 </section>
 
-<!-- 17 · Balaha -->
-<section class="scene" data-act="Silence" data-vol="2" data-sound="silence">
-  <div class="bg bw" style="background-image:url(police.jpg)"></div><div class="shade full" style="background:rgba(8,7,6,.82)"></div>
-  <div class="inner">
+<!-- BALAHA -->
+<section class="station" data-bg="police" data-bw="1" data-dim="1" data-vol="2" data-sound="silence" data-year="2018–2020" data-act="Silence" data-tl="2018">
+  <div class="wrap reveal">
     <div class="stage">
       <span class="kicker dim">2018 – 2020</span>
-      <h2 class="h" style="font-size:clamp(40px,6vw,76px)">Someone always pays</h2>
+      <h2 class="h m">Someone always pays</h2>
       <p class="narr">In exile since 2014, Ramy Essam released "Balaha," a song mocking the president. Its lyricist, Galal El-Behairy, was jailed. Shady Habash, a filmmaker who worked on the video, died in pretrial detention in May 2020.</p>
-      <p class="h" style="font-size:clamp(30px,4vw,48px);color:var(--red)">He was 24.</p>
+      <p class="h m" style="color:var(--red)">He was 24.</p>
+      <div class="song" data-yt="FjBd_rvZr4U">
+        <button type="button" class="thumb" aria-label="Play Balaha"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/FjBd_rvZr4U/hqdefault.jpg" onerror="this.remove()"><span class="pl"></span></button>
+        <div><p class="t">Balaha <span class="ar" lang="ar">بلحة</span></p><p class="a">Ramy Essam · official channel · 2018</p><a class="yt" href="https://www.youtube.com/watch?v=FjBd_rvZr4U" target="_blank" rel="noopener">Open on YouTube ↗</a></div>
+        <iframe class="frame" title="Balaha by Ramy Essam" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      </div>
     </div>
     <aside class="guides">
-      <span class="label">Your guides</span>
       <div class="g g-scott"><span class="av">JS</span><div><b>Scott</b><p>The joke and the song come back, now from abroad and online.</p></div></div>
       <div class="g g-gramsci"><span class="av">AG</span><div><b>Gramsci</b><p>The fight over common sense never ends, on either side.</p></div></div>
       <div class="g g-both"><span class="av">+</span><div><b>Together</b><p>The whisper never dies. But every time it gets loud, someone pays.</p></div></div>
     </aside>
+    <p class="credit">Still: CEREMONY (YouTube) · <a href="https://en.wikipedia.org/wiki/Ramy_Essam" target="_blank" rel="noopener">"Ramy Essam," Wikipedia</a>; <a href="https://www.aljazeera.com/news/2020/5/2/egypt-shady-habash-filmmaker-who-mocked-el-sisi-dies-in-prison" target="_blank" rel="noopener">Al Jazeera (2020)</a></p>
   </div>
-  <p class="credit">Still: CEREMONY (YouTube) · "Ramy Essam," Wikipedia; Al Jazeera (2020)</p>
 </section>
 
-<!-- 18 · Synthesis -->
-<section class="scene" data-act="Silence" data-vol="3" data-sound="return">
-  <div class="bg soft" style="background-image:url(shirtless.jpg)"></div><div class="shade full"></div>
-  <div class="inner solo">
+<!-- SYNTHESIS -->
+<section class="station tall" data-bg="shirtless" data-dark="1" data-vol="3" data-sound="return" data-year="Now" data-act="The end" data-tl="Now">
+  <div class="wrap solo reveal">
     <div class="stage">
-      <span class="kicker">What the two guides agree on</span>
+      <span class="kicker">Where the journey leaves us</span>
       <p class="pull">A song can gather a crowd. It takes an organization to keep one.</p>
       <div class="close-body">
         <p>Scott shows how Egyptians kept their real opinions alive for decades, and why those opinions spread so fast once they were said in public. Gramsci shows why being loud was not enough: the regime's hold on people's minds cracked, but nothing organized was ready to take its place, so the army stepped in.</p>
         <p>Put together, they show what art did in Egypt. Jokes, banned songs and stadium chants carried the hidden transcript into the open. That is a lot. But a song is not an organization. It can give a movement its words. It cannot give it a structure that survives a court order or a soldier's stick.</p>
-        <p>Listen. The whisper is back.</p>
+        <p><b>Listen. The whisper is back.</b></p>
       </div>
-    </div>
-  </div>
-  <p class="credit">Still: CEREMONY (YouTube) · Sound: Ultras Ahlawy, from TikTok</p>
-</section>
-
-<!-- 19 · Question + sources -->
-<section class="scene" data-act="Silence" data-vol="1" data-sound="return" style="align-items:start">
-  <div class="shade full" style="background:#0d0c0b"></div>
-  <div class="inner solo">
-    <div class="stage">
       <div class="ask">
         <span class="label">Question for the class</span>
         <p>If the state can take away the stage, where does the hidden transcript go now? And can a song ever become a modern prince?</p>
       </div>
-      <div class="cites">
-        <h3>Works cited</h3>
-        <p>Abd El-Hameed, Dalia. "The Battle of Egyptian Football Fans Against Dullness." <i>Middle East Report Online</i>, 3 Dec. 2014.</p>
-        <p>Anagondahalli, Deepa, and Sahar Khamis. "Mubarak Framed! Humor and Political Activism before and during the Egyptian Revolution." <i>Arab Media &amp; Society</i>, no. 19, Fall 2014.</p>
-        <p>"Ash-shaʻb yurīd isqāṭ an-niẓām." <i>Wikipedia</i>. Accessed 30 Nov. 2026.</p>
-        <p>Cairokee. <i>Matloob Zaeem</i>. 2011. ---. "Voice of Freedom" ("Sout El Horeya"). 10 Feb. 2011, egyptrevolution2011.ac.uk/items/show/7.</p>
-        <p>CEREMONY. "Port Said Stadium Massacre 2012: The Road to Tragedy | Part 1." <i>YouTube</i>.</p>
-        <p>De Smet, Brecht. <i>Gramsci on Tahrir: Revolution and Counter-Revolution in Egypt</i>. Pluto Press, 2016.</p>
-        <p>"Egypt: Shady Habash, Filmmaker Who Mocked el-Sisi, Dies in Prison." <i>Al Jazeera</i>, 2 May 2020.</p>
-        <p>El-Fekki, Amira. "Ultras Groups Banned by Court Order." <i>Daily News Egypt</i>, 16 May 2015.</p>
-        <p>Gramsci, Antonio. <i>Selections from the Prison Notebooks</i>. Edited and translated by Quintin Hoare and Geoffrey Nowell Smith, International Publishers, 1971.</p>
-        <p>Inskeep, Steve. "Ramy Essam: The Singer of the Egyptian Revolution." <i>NPR</i>, 15 Mar. 2011.</p>
-        <p>Maher, Hatem. "Egyptian Sense of Humour Prevails in Revolution." <i>Ahram Online</i>, 2011.</p>
-        <p>"On Video, Protesters Expel Tamer Hosny, Ahmed el-Sekka and 'Amr Diab from Tahrir Square." <i>ElCinema</i>, 9 Feb. 2011.</p>
-        <p>"Ramy Essam." <i>Wikipedia</i>. Accessed 30 Nov. 2026.</p>
-        <p>Rashad, Jonathan. "The Port Said Massacre: A Photo Essay." <i>Atlantic Council</i>, 31 Jan. 2014.</p>
-        <p>Scott, James C. <i>Domination and the Arts of Resistance: Hidden Transcripts</i>. Yale UP, 1990.</p>
-        <p>Swedenburg, Ted. "Troubadours of Revolt." <i>Middle East Research and Information Project</i>, 4 Apr. 2011.</p>
-        <p>"The Egyptian Singer and the Poet Who Became the Icons of Dissent." <i>The World</i>, 12 Jan. 2024.</p>
-        <p>"The Ultras and the Egyptian Revolution." <i>Ahram Online</i>, 2012.</p>
-        <p>"قائمة شهداء بورسعيد" (list of the Port Said martyrs, as published by Ultras Ahlawy). <i>El Balad</i>, 21 Oct. 2012.</p>
-        <h3>Photos and sound</h3>
-        <p>Wikimedia Commons: Sheikh Imam (public domain); Essam Sharaf, "Leave" banner (CC BY-SA 3.0); Lilian Wagdy, Ramy Essam (CC BY 2.0); Jonathan Rashad, Tahrir Square on 11 February 2011 (CC BY 2.0); Alisdare Hickson, Tahrir Square 29 January 2011 (CC BY-SA 2.0). Other stills from the CEREMONY documentary and Egyptian TV clips shared on TikTok. Crowd sound: Ultras Ahlawy chants recorded in the stands, from TikTok. No song lyrics are reproduced.</p>
-        <h3>Acknowledgment of AI use</h3>
-        <p>I used Claude, an AI assistant, to research, write and build this website, starting from the sources and arguments of my Essay 1 (political humor as a hidden transcript) and Essay 2 (the songs of Tahrir and Gramsci).</p>
-      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section class="station" data-bg="none" data-dark="1" data-vol="1" data-sound="return" data-year="Now" data-act="Sources" style="align-items:start">
+  <div class="wrap solo">
+    <div class="cites">
+      <h3 style="margin-top:0">Works cited</h3>
+      <p>Abd El-Hameed, Dalia. "The Battle of Egyptian Football Fans Against Dullness." <i>Middle East Report Online</i>, 3 Dec. 2014, <a href="https://www.merip.org/2014/12/the-battle-of-egyptian-football-fans-against-dullness/" target="_blank" rel="noopener">merip.org</a>.</p>
+      <p>Anagondahalli, Deepa, and Sahar Khamis. "Mubarak Framed! Humor and Political Activism before and during the Egyptian Revolution." <i>Arab Media &amp; Society</i>, no. 19, 2014, <a href="https://www.arabmediasociety.com/wp-content/uploads/2017/12/20140924113801_Khamis_HumorandPoliticalActivism_Final.pdf" target="_blank" rel="noopener">arabmediasociety.com</a>.</p>
+      <p>"Ash-shaʻb yurīd isqāṭ an-niẓām." <i>Wikipedia</i>, <a href="https://en.wikipedia.org/wiki/Ash-sha%CA%BBb_yur%C4%ABd_isq%C4%81%E1%B9%AD_an-ni%E1%BA%93%C4%81m" target="_blank" rel="noopener">en.wikipedia.org</a>. Accessed 1 Dec. 2026.</p>
+      <p>"Cairokee." <i>Wikipedia</i>, <a href="https://en.wikipedia.org/wiki/Cairokee" target="_blank" rel="noopener">en.wikipedia.org</a>. Accessed 1 Dec. 2026.</p>
+      <p>Cairokee, with Hany Adel. "Voice of Freedom" ("Sout El Horeya"). 10 Feb. 2011. <i>Politics, Popular Culture and the 2011 Egyptian Revolution</i>, <a href="https://egyptrevolution2011.ac.uk/items/show/7" target="_blank" rel="noopener">egyptrevolution2011.ac.uk</a>.</p>
+      <p>Cairokee. "Matloob Zaeem." <i>Matloob Zaeem</i>, 2011, <a href="https://www.youtube.com/watch?v=-sSopg5XBAQ" target="_blank" rel="noopener">YouTube</a>.</p>
+      <p>CEREMONY. "Port Said Stadium Massacre 2012: The Road to Tragedy | Part 1." <i>YouTube</i>, <a href="https://www.youtube.com/watch?v=501lCZLSovY" target="_blank" rel="noopener">youtube.com</a>.</p>
+      <p>De Smet, Brecht. <i>Gramsci on Tahrir: Revolution and Counter-Revolution in Egypt</i>. Pluto Press, 2016, <a href="https://library.oapen.org/bitstream/20.500.12657/26028/1/1004057.pdf" target="_blank" rel="noopener">open access</a>.</p>
+      <p>"Egypt: Shady Habash, Filmmaker Who Mocked el-Sisi, Dies in Prison." <i>Al Jazeera</i>, 2 May 2020, <a href="https://www.aljazeera.com/news/2020/5/2/egypt-shady-habash-filmmaker-who-mocked-el-sisi-dies-in-prison" target="_blank" rel="noopener">aljazeera.com</a>.</p>
+      <p>El-Fekki, Amira. "Ultras Groups Banned by Court Order." <i>Daily News Egypt</i>, 16 May 2015, <a href="https://www.dailynewsegypt.com/2015/05/16/ultras-groups-banned-by-court-order/" target="_blank" rel="noopener">dailynewsegypt.com</a>.</p>
+      <p>Essam, Ramy. "Irhal" ("Leave"). 2011, <a href="https://www.youtube.com/watch?v=QrNIF4gLkvo" target="_blank" rel="noopener">YouTube</a>. ---. "Balaha." 2018, <a href="https://www.youtube.com/watch?v=FjBd_rvZr4U" target="_blank" rel="noopener">YouTube</a>.</p>
+      <p>Gramsci, Antonio. <i>Selections from the Prison Notebooks</i>. Edited and translated by Quintin Hoare and Geoffrey Nowell Smith, International Publishers, 1971.</p>
+      <p>Imam, Sheikh, and Ahmed Fouad Negm. "Masr Yamma Ya Bahiyya." <a href="https://www.youtube.com/watch?v=J2Uy5o_rn_o" target="_blank" rel="noopener">YouTube</a>.</p>
+      <p>Inskeep, Steve. "Ramy Essam: The Singer of the Egyptian Revolution." <i>NPR</i>, 15 Mar. 2011, <a href="https://www.npr.org/2011/03/15/134538629/ramy-esam-the-singer-of-the-egyptian-revolution" target="_blank" rel="noopener">npr.org</a>.</p>
+      <p>Maher, Hatem. "Egyptian Sense of Humour Prevails in Revolution." <i>Ahram Online</i>, 2011, <a href="https://english.ahram.org.eg/News/5907.aspx" target="_blank" rel="noopener">english.ahram.org.eg</a>.</p>
+      <p>Mounir, Mohamed. "Ezzay." 2010, <a href="https://www.youtube.com/watch?v=4GETehyPo2Y" target="_blank" rel="noopener">YouTube</a>.</p>
+      <p>"On Video, Protesters Expel Tamer Hosny, Ahmed el-Sekka and 'Amr Diab from Tahrir Square." <i>ElCinema</i>, 9 Feb. 2011, <a href="https://elcinema.com/en/press/678920553" target="_blank" rel="noopener">elcinema.com</a>.</p>
+      <p>"Port Said Stadium Riot." <i>Wikipedia</i>, <a href="https://en.wikipedia.org/wiki/Port_Said_Stadium_riot" target="_blank" rel="noopener">en.wikipedia.org</a>. Accessed 1 Dec. 2026.</p>
+      <p>"Ramy Essam." <i>Wikipedia</i>, <a href="https://en.wikipedia.org/wiki/Ramy_Essam" target="_blank" rel="noopener">en.wikipedia.org</a>. Accessed 1 Dec. 2026.</p>
+      <p>Rashad, Jonathan. "The Port Said Massacre: A Photo Essay." <i>Atlantic Council</i>, 31 Jan. 2014, <a href="https://www.atlanticcouncil.org/blogs/menasource/the-port-said-massacre-a-photo-essay/" target="_blank" rel="noopener">atlanticcouncil.org</a>.</p>
+      <p>Scott, James C. <i>Domination and the Arts of Resistance: Hidden Transcripts</i>. Yale UP, 1990.</p>
+      <p>Swedenburg, Ted. "Troubadours of Revolt." <i>Middle East Research and Information Project</i>, 4 Apr. 2011, <a href="https://www.merip.org/2011/04/troubadours-of-revolt/" target="_blank" rel="noopener">merip.org</a>.</p>
+      <p>"The Egyptian Singer and the Poet Who Became the Icons of Dissent." <i>The World</i>, 12 Jan. 2024, <a href="https://theworld.org/media/2024-01-12/egyptian-singer-and-poet-who-became-icons-dissent" target="_blank" rel="noopener">theworld.org</a>.</p>
+      <p>"The Ultras and the Egyptian Revolution." <i>Ahram Online</i>, 2012, <a href="https://english.ahram.org.eg/News/33702.aspx" target="_blank" rel="noopener">english.ahram.org.eg</a>.</p>
+      <p>"قائمة شهداء بورسعيد" (list of the Port Said martyrs, as published by Ultras Ahlawy). <i>El Balad</i>, 21 Oct. 2012, <a href="https://www.elbalad.news/294177" target="_blank" rel="noopener">elbalad.news</a>.</p>
+      <h3>Photos and sound</h3>
+      <p>Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Sheikh_Imam.gif" target="_blank" rel="noopener">Sheikh Imam</a> (public domain); Essam Sharaf, <a href="https://commons.wikimedia.org/wiki/File:2011_Egyptian_Protests_showing_%22Leave%22_Banner.jpg" target="_blank" rel="noopener">"Leave" banner</a> (CC BY-SA 3.0); Lilian Wagdy, <a href="https://commons.wikimedia.org/wiki/File:Ramy_Essam.jpg" target="_blank" rel="noopener">Ramy Essam</a> (CC BY 2.0); Jonathan Rashad, <a href="https://commons.wikimedia.org/wiki/File:Tahrir_Square_on_February11.png" target="_blank" rel="noopener">Tahrir Square on 11 February 2011</a> (CC BY 2.0); Alisdare Hickson, <a href="https://commons.wikimedia.org/wiki/File:Tahrir_Square_29_January_2011_-_%22The_people_and_the_army_are_one_hand%22_(40339040312).jpg" target="_blank" rel="noopener">Tahrir Square, 29 January 2011</a> (CC BY-SA 2.0). Other stills from the CEREMONY documentary and Egyptian TV clips shared on TikTok. Background crowd sound: Ultras Ahlawy chants recorded in the stands, from TikTok. Songs play from their YouTube uploads; no lyrics are reproduced.</p>
+      <h3>Acknowledgment of AI use</h3>
+      <p>I used Claude, an AI assistant, to research, write and build this website, starting from the sources and arguments of my Essay 1 (political humor as a hidden transcript) and Essay 2 (the songs of Tahrir and Gramsci).</p>
+      <p style="text-indent:0;padding-left:0;margin-top:14px"><a href="#top" id="totop">↑ Back to the start of the journey</a></p>
     </div>
   </div>
 </section>
 
 </main>
 
-<nav class="pager" aria-label="Scene navigation">
-  <button type="button" id="prev" aria-label="Previous scene">←</button>
-  <span class="n" id="pn">1 / 20</span>
-  <button type="button" id="next" aria-label="Next scene">→</button>
-</nav>
-<div class="progress" aria-hidden="true"><i id="pbar"></i></div>
-
 <script>
 (function () {
-  var scenes = Array.prototype.slice.call(document.querySelectorAll('.scene'));
-  var N = scenes.length, cur = 0;
+  document.documentElement.classList.add('js');
+  var stations = Array.prototype.slice.call(document.querySelectorAll('main > section'));
+  var EMBED = /vercel\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) || location.protocol === 'file:' || /from-whisper/.test(location.hostname);
 
-  /* ---------- VU meter ---------- */
+  /* ---------- Backdrop ---------- */
+  var BGS = ['intro', 'redcrowd', 'imam', 'flares', 'tahrir', 'capo', 'leave', 'ramy', 'camels', 'feb11', 'army', 'tifo74', 'police', 'shirtless'];
+  var backdrop = document.getElementById('backdrop'), bgEls = {};
+  BGS.forEach(function (n) { var d = document.createElement('div'); d.style.backgroundImage = 'url(' + n + '.jpg)'; backdrop.appendChild(d); bgEls[n] = d; });
+  var curBg = null;
+  function setBg(s) {
+    var n = s.getAttribute('data-bg');
+    Object.keys(bgEls).forEach(function (k) { bgEls[k].classList.toggle('on', k === n); });
+    if (n && bgEls[n]) {
+      bgEls[n].classList.toggle('bw', s.getAttribute('data-bw') === '1');
+      var f = s.getAttribute('data-bright') ? 'brightness(.72)' : s.getAttribute('data-dim') ? 'brightness(.34)' : 'brightness(.56)';
+      bgEls[n].style.filter = (s.getAttribute('data-bw') === '1' ? 'grayscale(1) contrast(1.1) ' : 'saturate(.9) ') + f;
+    }
+    document.body.classList.toggle('dark-veil', s.getAttribute('data-dark') === '1');
+    curBg = n;
+  }
+
+  /* ---------- Timeline spine ---------- */
+  var spine = document.getElementById('spine'), fill = document.getElementById('spinefill');
+  var marks = stations.filter(function (s) { return s.getAttribute('data-tl'); }).map(function (s) {
+    var a = document.createElement('a'); a.href = '#'; a.innerHTML = '<i></i><span>' + s.getAttribute('data-tl') + '</span>';
+    a.addEventListener('click', function (e) { e.preventDefault(); s.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth' }); });
+    spine.appendChild(a); return { a: a, s: s };
+  });
+  function reduce() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function layoutSpine() {
+    var total = document.documentElement.scrollHeight - window.innerHeight;
+    marks.forEach(function (m) { m.a.style.top = Math.min(100, Math.max(0, (m.s.offsetTop / total) * 100)) + '%'; });
+  }
+
+  /* ---------- VU ---------- */
   var vu = document.getElementById('vu'), bars = [];
-  for (var i = 0; i < 16; i++) { var b = document.createElement('i'); b.style.height = (7 + i * 1.1) + 'px'; if (i >= 11) b.className = 'hot'; vu.appendChild(b); bars.push(b); }
+  for (var i = 0; i < 16; i++) { var b = document.createElement('i'); b.style.height = (6 + i * 1) + 'px'; if (i >= 11) b.className = 'hot'; vu.appendChild(b); bars.push(b); }
   function setVol(v) { bars.forEach(function (b, i) { b.classList.toggle('on', i < v); }); }
 
-  /* ---------- Audio engine ---------- */
-  var ctx = null, master = null, tracks = {}, soundOn = false, chantLevel = 0;
+  /* ---------- Audio ---------- */
+  var ctx = null, master = null, tracks = {}, soundOn = false, chantLevel = 0, songPlaying = false;
   var sndBtn = document.getElementById('snd');
   function mkTrack(src) {
     var el = new Audio(src); el.loop = true; el.preload = 'auto';
-    var srcNode = ctx.createMediaElementSource(el);
-    var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 20000;
-    var g = ctx.createGain(); g.gain.value = 0;
-    srcNode.connect(f); f.connect(g); g.connect(master);
+    var n = ctx.createMediaElementSource(el), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    f.type = 'lowpass'; f.frequency.value = 20000; g.gain.value = 0;
+    n.connect(f); f.connect(g); g.connect(master);
     return { el: el, f: f, g: g };
   }
   function initAudio() {
     if (ctx) return;
     try {
       var AC = window.AudioContext || window.webkitAudioContext; ctx = new AC();
-      master = ctx.createGain(); master.gain.value = 1; master.connect(ctx.destination);
-      tracks.ultras = mkTrack('ultras_chant.mp3');
-      tracks.stadium = mkTrack('stadium_chant.mp3');
+      master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+      tracks.ultras = mkTrack('ultras_chant.mp3'); tracks.stadium = mkTrack('stadium_chant.mp3');
       Object.keys(tracks).forEach(function (k) { var p = tracks[k].el.play(); if (p && p.catch) p.catch(function () {}); });
     } catch (e) { ctx = null; }
   }
@@ -815,9 +846,8 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
     if (!ctx || !tracks[t]) return;
     var now = ctx.currentTime, tr = tracks[t];
     tr.g.gain.cancelScheduledValues(now); tr.f.frequency.cancelScheduledValues(now);
-    if (hard) { tr.g.gain.setValueAtTime(gain, now); }
-    else { tr.g.gain.setTargetAtTime(gain, now, 0.7); }
-    tr.f.frequency.setTargetAtTime(freq, now, hard ? 0.01 : 0.5);
+    if (hard) tr.g.gain.setValueAtTime(gain, now); else tr.g.gain.setTargetAtTime(gain, now, 0.8);
+    tr.f.frequency.setTargetAtTime(freq, now, hard ? 0.01 : 0.6);
   }
   var PROFILES = {
     none: [['ultras', 0, 20000], ['stadium', 0, 20000]],
@@ -830,63 +860,102 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
     silence: [['ultras', 0, 400], ['stadium', 0, 400]],
     'return': [['ultras', 0.14, 420], ['stadium', 0, 400]]
   };
+  var curSound = 'none';
   function applySound(name) {
+    curSound = name;
     if (!ctx) return;
     if (name === 'cut') { setT('ultras', 0, 300, true); setT('stadium', 0, 300, true); return; }
     if (name === 'voices') { voiceSound(); return; }
     (PROFILES[name] || PROFILES.none).forEach(function (p) { setT(p[0], p[1], p[2]); });
   }
-  function voiceSound() {
-    var x = chantLevel / 6;
-    setT('ultras', 0.1 + x * 0.65, 450 + x * x * 19500);
-    setT('stadium', x > 0.8 ? 0.35 : 0, 20000);
-  }
+  function voiceSound() { var x = chantLevel / 6; setT('ultras', 0.1 + x * 0.65, 450 + x * x * 19500); setT('stadium', x > 0.8 ? 0.35 : 0, 20000); }
+  function setMaster() { if (master) master.gain.setTargetAtTime(soundOn && !songPlaying ? 1 : 0, ctx.currentTime, 0.25); }
   function setSound(on) {
     soundOn = on;
     if (on) { initAudio(); if (ctx && ctx.state === 'suspended') ctx.resume(); }
-    if (master) master.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.2);
+    setMaster();
     sndBtn.setAttribute('aria-pressed', String(on));
     sndBtn.textContent = on ? '♪ Sound on' : '♪ Sound off';
-    if (on) applySound(scenes[cur].getAttribute('data-sound'));
+    if (on) applySound(curSound);
   }
   sndBtn.addEventListener('click', function () { setSound(!soundOn); });
-  document.getElementById('begin').addEventListener('click', function () { setSound(true); go(1); });
+  function startJourney(withSound) {
+    if (withSound) setSound(true);
+    stations[1].scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth' });
+  }
+  document.getElementById('begin').addEventListener('click', function () { startJourney(true); });
+  document.getElementById('begin-quiet').addEventListener('click', function () { startJourney(false); });
+  document.getElementById('totop').addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduce() ? 'auto' : 'smooth' }); });
 
-  /* ---------- Scene tracking ---------- */
-  var actsEl = document.getElementById('acts');
+  /* ---------- Song players ---------- */
+  var songs = Array.prototype.slice.call(document.querySelectorAll('.song'));
+  function stopSongs(except) {
+    songs.forEach(function (s) {
+      if (s === except) return;
+      if (s.classList.contains('playing')) { var f = s.querySelector('iframe'); f.src = 'about:blank'; s.classList.remove('playing'); }
+    });
+  }
+  songs.forEach(function (s) {
+    var id = s.getAttribute('data-yt');
+    s.querySelector('.thumb').addEventListener('click', function () {
+      if (!EMBED) { window.open('https://www.youtube.com/watch?v=' + id, '_blank', 'noopener'); return; }
+      stopSongs(s);
+      var f = s.querySelector('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&modestbranding=1';
+      s.classList.add('playing'); songPlaying = true; setMaster();
+    });
+  });
+
+  /* ---------- Station tracking ---------- */
+  var where = document.getElementById('where'), cur = -1;
   function activate(i) {
-    cur = i;
-    scenes.forEach(function (s, k) { s.classList.toggle('active', k === i); });
-    var s = scenes[i];
-    document.getElementById('pn').textContent = (i + 1) + ' / ' + N;
-    document.getElementById('pbar').style.width = ((i + 1) / N * 100) + '%';
-    var a = s.getAttribute('data-act');
-    Array.prototype.forEach.call(actsEl.children, function (c) { c.classList.toggle('on', c.getAttribute('data-a') === a); });
+    if (i === cur) return; cur = i;
+    var s = stations[i];
+    setBg(s);
     if (s.id === 'join') setVol(Math.min(16, 3 + chantLevel * 2)); else setVol(parseInt(s.getAttribute('data-vol'), 10) || 0);
-    if (soundOn) applySound(s.getAttribute('data-sound'));
+    applySound(s.getAttribute('data-sound'));
+    where.innerHTML = '<b>' + s.getAttribute('data-year') + '</b> · ' + s.getAttribute('data-act');
+    var playing = songs.filter(function (x) { return x.classList.contains('playing'); })[0];
+    if (playing && !s.contains(playing)) { stopSongs(null); songPlaying = false; setMaster(); }
     if (s.id === 'irhal') startSteps(); else stopSteps();
+    marks.forEach(function (m) {
+      var idx = stations.indexOf(m.s);
+      m.a.classList.toggle('past', idx < i); m.a.classList.toggle('now', idx === nearestMark(i));
+    });
   }
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (e.isIntersecting) activate(scenes.indexOf(e.target)); });
-    }, { threshold: 0.55 });
-    scenes.forEach(function (s) { io.observe(s); });
-  }
-  activate(0);
+  function nearestMark(i) { var best = -1; marks.forEach(function (m) { var idx = stations.indexOf(m.s); if (idx <= i) best = idx; }); return best; }
 
-  function go(i) {
-    i = Math.max(0, Math.min(N - 1, i));
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    scenes[i].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  function onScroll() {
+    var mid = window.innerHeight * 0.5, pick = 0;
+    for (var k = 0; k < stations.length; k++) { var r = stations[k].getBoundingClientRect(); if (r.top <= mid) pick = k; }
+    activate(pick);
+    var total = document.documentElement.scrollHeight - window.innerHeight;
+    fill.style.height = (total > 0 ? Math.min(100, window.scrollY / total * 100) : 0) + '%';
+    if (!reduce()) Array.prototype.forEach.call(document.querySelectorAll('[data-scale]'), function (w) {
+      var r = w.getBoundingClientRect(), c = (r.top + r.height / 2) / window.innerHeight; // 0 top .. 1 bottom
+      var k = Math.max(0, 1 - Math.abs(c - 0.5) * 2); var s = w.classList.contains('chant') ? 0.5 + k * 0.5 : w.classList.contains('silence') ? 1 - k * 0.3 : 0.88 + k * 0.12;
+      w.style.setProperty('--s', Math.max(0.4, s).toFixed(3));
+    });
   }
-  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
-  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-go]'), function (b) { b.addEventListener('click', function () { go(parseInt(b.getAttribute('data-go'), 10)); }); });
+  var ticking = false;
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; onScroll(); }); } }, { passive: true });
+  window.addEventListener('resize', function () { layoutSpine(); onScroll(); });
+  window.addEventListener('load', function () { layoutSpine(); onScroll(); });
+
+  /* Reveal on scroll (content is visible without JS; only hidden once we know we can reveal it) */
+  if ('IntersectionObserver' in window && !reduce()) {
+    var rv = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.remove('pre'); io.unobserve(e.target); } }); }, { threshold: 0.12 });
+    rv.forEach(function (el) { var r = el.getBoundingClientRect(); if (r.top > window.innerHeight) { el.classList.add('pre'); io.observe(el); } });
+  }
+  layoutSpine(); onScroll();
+
+  /* Keyboard: N / P jump between chapters for presenting */
+  var chapters = stations;
   document.addEventListener('keydown', function (e) {
-    var t = e.target.tagName;
-    if (t === 'INPUT' || t === 'TEXTAREA') return;
-    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === 'ArrowDown' || (e.key === ' ' && t !== 'BUTTON')) { e.preventDefault(); go(cur + 1); }
-    else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'ArrowUp') { e.preventDefault(); go(cur - 1); }
+    var t = e.target.tagName; if (t === 'INPUT' || t === 'TEXTAREA') return;
+    if (e.key === 'n' || e.key === 'N') { e.preventDefault(); var n = chapters[Math.min(chapters.length - 1, cur + 1)]; n.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth' }); }
+    if (e.key === 'p' || e.key === 'P') { e.preventDefault(); var p = chapters[Math.max(0, cur - 1)]; p.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth' }); }
   });
 
   /* ---------- Lens ---------- */
@@ -902,22 +971,14 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
 
   /* ---------- Torch ---------- */
   var torch = document.getElementById('torch');
-  function moveTorch(e) {
-    var r = torch.getBoundingClientRect();
-    torch.style.setProperty('--x', (e.clientX - r.left) + 'px');
-    torch.style.setProperty('--y', (e.clientY - r.top) + 'px');
-  }
-  torch.addEventListener('pointermove', moveTorch);
-  torch.addEventListener('pointerdown', moveTorch);
-  document.getElementById('torch-all').addEventListener('click', function () {
-    var on = torch.classList.toggle('all'); this.textContent = on ? 'Hide it again' : 'Show everything';
-  });
+  function moveTorch(e) { var r = torch.getBoundingClientRect(); torch.style.setProperty('--x', (e.clientX - r.left) + 'px'); torch.style.setProperty('--y', (e.clientY - r.top) + 'px'); }
+  torch.addEventListener('pointermove', moveTorch); torch.addEventListener('pointerdown', moveTorch);
+  document.getElementById('torch-all').addEventListener('click', function () { var on = torch.classList.toggle('all'); this.textContent = on ? 'Hide it again' : 'Show everything'; });
 
   /* ---------- Censor ---------- */
   var cas = document.getElementById('cassette');
   document.getElementById('censor').addEventListener('click', function () {
-    var on = !cas.classList.contains('stamped');
-    cas.classList.toggle('stamped', on);
+    var on = !cas.classList.contains('stamped'); cas.classList.toggle('stamped', on);
     this.textContent = on ? 'Try again' : 'Send to the censor';
     if (on && ctx && soundOn) {
       var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
@@ -938,12 +999,9 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
     echo.style.opacity = chantLevel / 6;
     document.getElementById('vdone').textContent = chantLevel === 6 ? 'This is what Scott calls the first public declaration of the hidden transcript.' : '';
     document.getElementById('addvoice').disabled = chantLevel === 6;
-    if (scenes[cur].id === 'join') { setVol(Math.min(16, 3 + chantLevel * 2)); if (soundOn) voiceSound(); }
+    if (stations[cur] && stations[cur].id === 'join') { setVol(Math.min(16, 3 + chantLevel * 2)); voiceSound(); }
   }
-  document.getElementById('addvoice').addEventListener('click', function () {
-    if (!soundOn && !ctx) setSound(true);
-    if (chantLevel < 6) chantLevel++; renderChant();
-  });
+  document.getElementById('addvoice').addEventListener('click', function () { if (!soundOn && !ctx) setSound(true); if (chantLevel < 6) chantLevel++; renderChant(); });
   document.getElementById('resetvoice').addEventListener('click', function () { chantLevel = 0; renderChant(); });
   renderChant();
 
@@ -951,11 +1009,11 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
   var stepBtns = Array.prototype.slice.call(document.querySelectorAll('#steps button')), stepIdx = 0, stepTimer = null;
   function showStep(i) { stepIdx = i; stepBtns.forEach(function (b, k) { b.classList.toggle('on', k === i); }); }
   stepBtns.forEach(function (b, k) { b.addEventListener('click', function () { stopSteps(); showStep(k); }); });
-  function startSteps() { if (stepTimer || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; stepTimer = setInterval(function () { showStep((stepIdx + 1) % 4); }, 1800); }
+  function startSteps() { if (stepTimer || reduce()) return; stepTimer = setInterval(function () { showStep((stepIdx + 1) % 4); }, 1800); }
   function stopSteps() { if (stepTimer) { clearInterval(stepTimer); stepTimer = null; } }
 
   /* ---------- Leader wanted ---------- */
-  document.getElementById('fill').addEventListener('click', function () {
+  document.getElementById('fillframe').addEventListener('click', function () {
     var f = document.getElementById('frame'), on = f.classList.toggle('filled');
     document.getElementById('framecap').textContent = on ? 'Nobody filled the frame, so the army did.' : 'Wanted: an organization that turns a shared will into lasting power.';
     this.textContent = on ? 'Empty the frame' : 'Show who filled it';
@@ -965,8 +1023,8 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
   var NAMES = 'عبد الرحمن فتحى محمود|عبد الرحمن شتا على حسين|احمد عبد الحميد احمد سليمان|احمد عزت اسماعيل عبد الرحمن|احمد فوزى عطوان|احمد اسماعيل وداعه محمد على|احمد محمد السيد الشبورى|احمد محمد يوسف صالح|احمد اسامة صلاح الدين محمد|احمد طه حسين كامل|احمد وجيه عبد الصادق|احمد يوسف احمد سيد احمد|احمد زكريا محمد شعبان|علاء المرسى عواد|امجد السيد اصلان|عمر احمد محمد عطا|أنس محى الدين|ايمن محمد سيد هيبه|باسم الدسوقى وهبه عثمان|العربى كامل محمد مصطفى|السيد جودة السيد|حامد فتحى حامد|حسن فهمى طه|حسام الدين سيد عبد الفتاح|حسين محمد السيد|اسلام علوان يوسف ابراهيم|اسلام احمد افندى|اسلام حسن محمد محمود طلبه|كريم عادل فرج خزام|كريم احمد عبد الله|كريم المليجى السيد مليجى|خيرى فتحى مصطفى محمد القرنوطى|خالد عمر عبد القادر محسن|محمود محمد عبد الخالق عبد العزيز|محمود صابر يوسف عبد القوى|محمود سلامة محمود محمد|محمود سليمان حسن محمد|ممدوح محمد عبدة البندارى|مهاب صالح فرج|محمد عبد الله عبد القادر|محمد احمد عبد الحميد سرى|محمد احمد خاطر|محمد على محمد على سليمان|محمد اشرف محمد|محمد فرغلى حامد السيد|محمد جمال محمد توفيق|محمد حسين|محمد خالد احمد مختار السيد|محمد محمود احمد|محمد محروس يوسف|محمد مصطفى محمد|محمد ناصر عبد السميع ابراهيم|محمد رشدى عبد الرؤوف بلال|محمد سمير جمعه عبد النبى|محمد سمير محمد عاطف|محمد سيد الشربجى|مصطفى احمد السيد عبود|مصطفى عصام محمد عبد البارى|مصطفى جمال شعبان رفاعى|مصطفى متولى عبد العزيز|مصطفى محمد مصطفى السعيد|مصطفى محمد يوسف احمد|مصطفى نصر ابراهيم السيد|عمر على سعد محسن|عمر عمرو ادم همام|اسامة مصطفى احمد محمد|سعد جمال سعد زغلول|سعيد محمد شحاتة|سليمان احمد سليمان الشبورى|يوسف حمادة محمد يوسف حسن|عمر جمال عبد القادر'.split('|');
   var PEOPLE = NAMES.map(function (n) { return [n, n.indexOf('أنس') === 0 ? 'Anas Mohie El-Din, 15, the youngest' : 'Ultras Ahlawy / Al Ahly fan']; });
   PEOPLE.push(['شهيد لم يُعرف اسمه', 'An Ahly fan who was never identified']);
-  PEOPLE.push(['—', 'One of two more people killed that night']);
-  PEOPLE.push(['—', 'One of two more people killed that night']);
+  PEOPLE.push(['—', 'One of two others killed that night']);
+  PEOPLE.push(['—', 'One of two others killed that night']);
   var box = document.getElementById('candles'), lit = 0, nm = document.getElementById('nm'), nmsub = document.getElementById('nmsub');
   PEOPLE.forEach(function (p, i) {
     var c = document.createElement('button'); c.type = 'button'; c.className = 'candle' + (p[0].indexOf('أنس') === 0 ? ' anas' : '');
@@ -988,15 +1046,12 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
       while (i < candleEls.length && candleEls[i].classList.contains('lit')) i++;
       if (i >= candleEls.length) { clearInterval(lightTimer); lightTimer = null; nm.textContent = '٧٤ · لن ننساكم'; nmsub.textContent = '74. We won’t forget you.'; return; }
       light(i, true); i++;
-    }, 260);
+    }, 240);
   });
 
   /* ---------- Paint over ---------- */
   var wall = document.getElementById('wall');
-  document.getElementById('paint').addEventListener('input', function () {
-    wall.style.setProperty('--paint', this.value + '%');
-    wall.classList.toggle('full', +this.value >= 100);
-  });
+  document.getElementById('paint').addEventListener('input', function () { wall.style.setProperty('--paint', this.value + '%'); wall.classList.toggle('full', +this.value >= 100); });
 })();
 </script>
 </body>
