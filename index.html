@@ -92,6 +92,23 @@ body.dark-veil .veil { background: rgba(8,7,6,.9); }
 .spine a.now i { border-color: var(--ink); background: var(--ink); box-shadow: 0 0 0 5px rgba(228,37,63,.35); }
 .spine a.now span { color: var(--ink); font-size: 14px; }
 
+/* ---------- Soundtrack dock ---------- */
+.dock { position: fixed; z-index: 36; right: max(14px, env(safe-area-inset-right, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); width: 372px; background: rgba(12,11,10,.94); border: 1px solid var(--line); border-radius: 14px; padding: 8px; box-shadow: 0 20px 40px -18px #000; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 12px; align-items: center; }
+.dock-head { order: 2; display: flex; justify-content: space-between; gap: 6px; align-items: start; min-width: 0; }
+.dock-head > div { min-width: 0; }
+.dock-t { font: 800 17px/1.1 var(--display); text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; }
+.dock-ar { font: 500 14px/1.3 var(--arabic); color: var(--dim); }
+.dock-a { font-size: 12px; color: var(--dim); }
+.dock-x { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 16px; line-height: 1; cursor: pointer; flex: none; }
+.dock-player { order: 1; grid-row: span 2; width: 160px; height: 90px; border-radius: 8px; overflow: hidden; background: #000; }
+.dock-player iframe, .dock-player > div { width: 100%; height: 100%; display: block; border: 0; }
+.dock-state { order: 3; font-size: 12px; color: var(--dim); align-self: end; }
+.dock-state b { color: var(--red); font-weight: 600; }
+.dock.paused .dock-player { opacity: .45; }
+.dock-pill { position: fixed; z-index: 36; right: max(14px, env(safe-area-inset-right, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); font: 600 13px/1 var(--body); color: var(--ink); background: rgba(12,11,10,.94); border: 1px solid var(--red); border-radius: 999px; padding: 11px 15px; cursor: pointer; }
+.song .frame { display: none; aspect-ratio: 16 / 9; width: 100%; border-radius: 10px; overflow: hidden; background: #000; }
+.song .frame iframe, .song .frame > div { width: 100%; height: 100%; display: block; border: 0; }
+
 /* ---------- Journey ---------- */
 main { position: relative; }
 .station { position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center;
@@ -158,7 +175,6 @@ body[data-lens="gramsci"] .g-scott, body[data-lens="gramsci"] .g-both { display:
 .song .yt { font-size: 12.5px; margin-top: 6px; display: inline-block; color: var(--dim); }
 .song.playing { grid-template-columns: minmax(0, 1fr); }
 .song.playing .thumb { display: none; }
-.song .frame { display: none; aspect-ratio: 16 / 9; width: 100%; border: 0; border-radius: 10px; background: #000; }
 .song.playing .frame { display: block; }
 
 /* ---------- Hero ---------- */
@@ -287,6 +303,12 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
 }
 @media (max-width: 560px) {
   .brand, .vu { display: none; }
+  .dock { left: 10px; right: 10px; width: auto; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); grid-template-columns: 112px minmax(0, 1fr); gap: 10px; padding: 6px; }
+  .dock-player { width: 112px; height: 63px; }
+  .dock-t { font-size: 15px; }
+  .dock-ar { display: none; }
+  .dock-state { font-size: 11.5px; }
+  .dock-pill { right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
   .station { padding-block: 120px 80px; }
   .song { grid-template-columns: 104px minmax(0, 1fr); }
   .torch { min-height: 380px; }
@@ -320,6 +342,16 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
 
 <nav class="spine" id="spine" aria-label="Timeline"><span class="fill" id="spinefill"></span></nav>
 
+<aside class="dock" id="dock" hidden aria-label="Soundtrack">
+  <div class="dock-head">
+    <div><p class="dock-t">Ya El Midan</p><p class="dock-ar" lang="ar">يا الميدان</p><p class="dock-a">Cairokee &amp; Aida El Ayouby</p></div>
+    <button type="button" class="dock-x" id="dockhide" aria-label="Hide the soundtrack player and pause it">–</button>
+  </div>
+  <div class="dock-player"><div id="bgplayer"></div></div>
+  <p class="dock-state" id="dockstate">Playing</p>
+</aside>
+<button type="button" class="dock-pill" id="dockpill" hidden>♪ Ya El Midan</button>
+
 <main id="journey">
 
 <!-- HERO -->
@@ -334,6 +366,7 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
         <button type="button" class="btn ghost" id="begin-quiet">Begin in silence</button>
       </div>
       <span class="scroll-cue"><i></i>Scroll to travel from 1965 to 2020. Headphones help.</span>
+      <p class="label" style="text-transform:none;letter-spacing:.02em;line-height:1.5;max-width:60ch">Soundtrack: <b style="color:var(--ink)">"Ya El Midan"</b> (<span lang="ar">يا الميدان</span>, "Oh Square"), Cairokee &amp; Aida El Ayouby, 2011. It fades out whenever a section has its own song, and comes back when you move on.</p>
     </div>
     <p class="credit">Still: CEREMONY, <a href="https://www.youtube.com/watch?v=501lCZLSovY" target="_blank" rel="noopener">Port Said Stadium Massacre 2012: The Road to Tragedy, Part 1</a> (YouTube)</p>
   </div>
@@ -383,10 +416,10 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
       <span class="kicker dim">1960s – 1970s</span>
       <h2 class="h m">Sheikh Imam &amp; Ahmed Fouad Negm<span class="ar" lang="ar">الشيخ إمام وأحمد فؤاد نجم</span></h2>
       <p class="narr">A blind oud player and a poet. Their songs mocked Egypt's rulers and kept landing them in jail. They never made it onto state radio, but they never went away either. Decades later, the people trying to bring down Mubarak sang them again.</p>
-      <div class="song" data-yt="J2Uy5o_rn_o">
-        <button type="button" class="thumb" aria-label="Play Masr Yamma Ya Bahiyya"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/J2Uy5o_rn_o/hqdefault.jpg" onerror="this.remove()"><span class="pl"></span></button>
-        <div><p class="t">Masr Yamma Ya Bahiyya <span class="ar" lang="ar">مصر يامة يا بهية</span></p><p class="a">Sheikh Imam · lyrics by Ahmed Fouad Negm</p><a class="yt" href="https://www.youtube.com/watch?v=J2Uy5o_rn_o" target="_blank" rel="noopener">Open on YouTube ↗</a></div>
-        <iframe class="frame" title="Masr Yamma Ya Bahiyya" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      <div class="song" data-yt="JScL2Vg9wFY" data-start="0" data-len="75" data-name="Masr Yamma Ya Bahiyya">
+        <button type="button" class="thumb" aria-label="Play Masr Yamma Ya Bahiyya"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/JScL2Vg9wFY/hqdefault.jpg" onerror="this.remove()"><span class="pl"></span></button>
+        <div><p class="t">Masr Yamma Ya Bahiyya <span class="ar" lang="ar">مصر يامة يا بهية</span></p><p class="a">Sheikh Imam &amp; Mohsena Tawfik · lyrics by Ahmed Fouad Negm</p><a class="yt" href="https://www.youtube.com/watch?v=JScL2Vg9wFY" target="_blank" rel="noopener">Open on YouTube ↗</a></div>
+        <div class="frame"><div class="yt-holder"></div></div>
       </div>
     </div>
     <aside class="guides">
@@ -434,14 +467,14 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
     <div class="stage">
       <span class="kicker dim">2007</span>
       <h2 class="h">The stands<span class="ar" lang="ar">أولتراس أهلاوي</span></h2>
-      <p class="narr">Al Ahly's fans organize as Ultras Ahlawy: drums, flares, banners the size of a whole stand, and chants against the police. Under Mubarak there were very few places where thousands of young Egyptians could gather and shout together. The stadium was one of them. <b>Listen: the crowd is getting closer.</b></p>
+      <p class="narr">Al Ahly's fans organize as Ultras Ahlawy: drums, flares, banners the size of a whole stand, and chants against the police. Under Mubarak there were very few places where thousands of young Egyptians could gather and shout together. The stadium was one of them.</p>
     </div>
     <aside class="guides">
       <div class="g g-scott"><span class="av">JS</span><div><b>Scott</b><p>An offstage space hiding in plain sight. Officially, it was just football.</p></div></div>
       <div class="g g-gramsci"><span class="av">AG</span><div><b>Gramsci</b><p>A school of organization: leaders, discipline and street experience that no political party had.</p></div></div>
       <div class="g g-both"><span class="av">+</span><div><b>Together</b><p>The stadium was where the square rehearsed.</p></div></div>
     </aside>
-    <p class="credit">Still: CEREMONY (YouTube) · Sound: Ultras Ahlawy in the stands, from TikTok · <a href="https://www.merip.org/2014/12/the-battle-of-egyptian-football-fans-against-dullness/" target="_blank" rel="noopener">Abd El-Hameed, MERIP (2014)</a></p>
+    <p class="credit">Still: CEREMONY (YouTube) · <a href="https://www.merip.org/2014/12/the-battle-of-egyptian-football-fans-against-dullness/" target="_blank" rel="noopener">Abd El-Hameed, MERIP (2014)</a></p>
   </div>
 </section>
 
@@ -459,10 +492,10 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
         <div class="stamp"><span class="ar" lang="ar">ممنوع</span><span class="en">BANNED</span></div>
       </div>
       <div class="row"><button type="button" class="btn" id="censor">Send to the censor</button></div>
-      <div class="song" data-yt="4GETehyPo2Y">
+      <div class="song" data-yt="4GETehyPo2Y" data-start="112" data-name="Ezzay">
         <button type="button" class="thumb" aria-label="Play Ezzay"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/4GETehyPo2Y/hqdefault.jpg" onerror="this.remove()"><span class="pl"></span></button>
         <div><p class="t">Ezzay <span class="ar" lang="ar">إزاي</span></p><p class="a">Mohamed Mounir · official channel</p><a class="yt" href="https://www.youtube.com/watch?v=4GETehyPo2Y" target="_blank" rel="noopener">Open on YouTube ↗</a></div>
-        <iframe class="frame" title="Ezzay by Mohamed Mounir" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        <div class="frame"><div class="yt-holder"></div></div>
       </div>
     </div>
     <aside class="guides">
@@ -536,10 +569,10 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
         <button type="button"><b>3</b>A phone films it. One clip passes 600,000 views</button>
         <button type="button"><b>4</b>The square sings it back, louder</button>
       </div>
-      <div class="song" data-yt="QrNIF4gLkvo">
+      <div class="song" data-yt="QrNIF4gLkvo" data-start="55" data-name="Irhal">
         <button type="button" class="thumb" aria-label="Play Irhal"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/QrNIF4gLkvo/hqdefault.jpg" onerror="this.remove()"><span class="pl"></span></button>
         <div><p class="t">Irhal <span class="ar" lang="ar">ارحل</span></p><p class="a">Ramy Essam · official channel</p><a class="yt" href="https://www.youtube.com/watch?v=QrNIF4gLkvo" target="_blank" rel="noopener">Open on YouTube ↗</a></div>
-        <iframe class="frame" title="Irhal by Ramy Essam" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        <div class="frame"><div class="yt-holder"></div></div>
       </div>
     </div>
     <aside class="guides">
@@ -575,10 +608,10 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
       <span class="kicker">11 February 2011 · Night</span>
       <h2 class="h" style="font-size:clamp(52px,8.5vw,120px)">He's gone.</h2>
       <p class="narr">Mubarak stepped down. Pop stars who had told protesters to go home had already been shouted out of the square. That night Tahrir was fireworks and flags. Cairokee had posted "Sout El Horeya," filmed inside the square, just the day before.</p>
-      <div class="song" data-yt="_c9NM76x_Ts">
-        <button type="button" class="thumb" aria-label="Play Sout El Horeya"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/_c9NM76x_Ts/hqdefault.jpg" onerror="this.remove()"><span class="pl"></span></button>
-        <div><p class="t">Sout El Horeya <span class="ar" lang="ar">صوت الحرية</span></p><p class="a">Cairokee with Hany Adel · 10 Feb 2011 · English subtitles</p><a class="yt" href="https://www.youtube.com/watch?v=_c9NM76x_Ts" target="_blank" rel="noopener">Open on YouTube ↗</a></div>
-        <iframe class="frame" title="Sout El Horeya by Cairokee" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      <div class="song" data-yt="Fgw_zfLLvh8" data-start="134" data-name="Sout El Horeya">
+        <button type="button" class="thumb" aria-label="Play Sout El Horeya"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/Fgw_zfLLvh8/hqdefault.jpg" onerror="this.remove()"><span class="pl"></span></button>
+        <div><p class="t">Sout El Horeya <span class="ar" lang="ar">صوت الحرية</span></p><p class="a">Amir Eid, Hany Adel &amp; Cairokee · 10 Feb 2011</p><a class="yt" href="https://www.youtube.com/watch?v=Fgw_zfLLvh8" target="_blank" rel="noopener">Open on YouTube ↗</a></div>
+        <div class="frame"><div class="yt-holder"></div></div>
       </div>
     </div>
     <aside class="guides">
@@ -596,7 +629,7 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
     <div class="stage">
       <span class="kicker">The other chant</span>
       <div class="sign tilt"><p class="ar" lang="ar" style="font-size:clamp(34px,5.2vw,60px)">الجيش والشعب إيد واحدة</p><p class="en">The army and the people are one hand</p></div>
-      <p class="narr">The square cheered the tanks. When Mubarak left, he handed power to the army. Listen: the crowd is already fading.</p>
+      <p class="narr">The square cheered the tanks. When Mubarak left, he handed power to the army.</p>
     </div>
     <aside class="guides">
       <div class="g g-scott"><span class="av">JS</span><div><b>Scott</b><p>Not every public chant is a hidden transcript. This one repeated the state's own story.</p></div></div>
@@ -637,10 +670,10 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
       <h2 class="h m">Leader wanted</h2>
       <p class="narr">The band called its album <b lang="ar">مطلوب زعيم</b>, <i>Matloob Zaeem</i>, "Leader Wanted." It names what the square never had: an organization that could hold on to what eighteen days had won. Who filled the empty frame?</p>
       <div class="row"><button type="button" class="btn" id="fillframe">Show who filled it</button></div>
-      <div class="song" data-yt="-sSopg5XBAQ">
+      <div class="song" data-yt="-sSopg5XBAQ" data-start="168" data-name="Matloob Zaeem">
         <button type="button" class="thumb" aria-label="Play Matloob Zaeem"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/-sSopg5XBAQ/hqdefault.jpg" onerror="this.remove()"><span class="pl"></span></button>
         <div><p class="t">Matloob Zaeem <span class="ar" lang="ar">مطلوب زعيم</span></p><p class="a">Cairokee · official audio</p><a class="yt" href="https://www.youtube.com/watch?v=-sSopg5XBAQ" target="_blank" rel="noopener">Open on YouTube ↗</a></div>
-        <iframe class="frame" title="Matloob Zaeem by Cairokee" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        <div class="frame"><div class="yt-holder"></div></div>
       </div>
     </div>
     <div class="wanted">
@@ -707,10 +740,10 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
       <h2 class="h m">Someone always pays</h2>
       <p class="narr">In exile since 2014, Ramy Essam released "Balaha," a song mocking the president. Its lyricist, Galal El-Behairy, was jailed. Shady Habash, a filmmaker who worked on the video, died in pretrial detention in May 2020.</p>
       <p class="h m" style="color:var(--red)">He was 24.</p>
-      <div class="song" data-yt="FjBd_rvZr4U">
+      <div class="song" data-yt="FjBd_rvZr4U" data-start="133" data-name="Balaha">
         <button type="button" class="thumb" aria-label="Play Balaha"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/FjBd_rvZr4U/hqdefault.jpg" onerror="this.remove()"><span class="pl"></span></button>
         <div><p class="t">Balaha <span class="ar" lang="ar">بلحة</span></p><p class="a">Ramy Essam · official channel · 2018</p><a class="yt" href="https://www.youtube.com/watch?v=FjBd_rvZr4U" target="_blank" rel="noopener">Open on YouTube ↗</a></div>
-        <iframe class="frame" title="Balaha by Ramy Essam" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        <div class="frame"><div class="yt-holder"></div></div>
       </div>
     </div>
     <aside class="guides">
@@ -731,7 +764,7 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
       <div class="close-body">
         <p>Scott shows how Egyptians kept their real opinions alive for decades, and why those opinions spread so fast once they were said in public. Gramsci shows why being loud was not enough: the regime's hold on people's minds cracked, but nothing organized was ready to take its place, so the army stepped in.</p>
         <p>Put together, they show what art did in Egypt. Jokes, banned songs and stadium chants carried the hidden transcript into the open. That is a lot. But a song is not an organization. It can give a movement its words. It cannot give it a structure that survives a court order or a soldier's stick.</p>
-        <p><b>Listen. The whisper is back.</b></p>
+        <p>The song you have been hearing all along is Cairokee and Aida El Ayouby's "Ya El Midan," "Oh Square," a love song to Tahrir itself. It is the shared will the square built, made without a party or a leader. It is also everything the square could not protect.</p>
       </div>
       <div class="ask">
         <span class="label">Question for the class</span>
@@ -750,7 +783,8 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
       <p>Anagondahalli, Deepa, and Sahar Khamis. "Mubarak Framed! Humor and Political Activism before and during the Egyptian Revolution." <i>Arab Media &amp; Society</i>, no. 19, 2014, <a href="https://www.arabmediasociety.com/wp-content/uploads/2017/12/20140924113801_Khamis_HumorandPoliticalActivism_Final.pdf" target="_blank" rel="noopener">arabmediasociety.com</a>.</p>
       <p>"Ash-shaʻb yurīd isqāṭ an-niẓām." <i>Wikipedia</i>, <a href="https://en.wikipedia.org/wiki/Ash-sha%CA%BBb_yur%C4%ABd_isq%C4%81%E1%B9%AD_an-ni%E1%BA%93%C4%81m" target="_blank" rel="noopener">en.wikipedia.org</a>. Accessed 1 Dec. 2026.</p>
       <p>"Cairokee." <i>Wikipedia</i>, <a href="https://en.wikipedia.org/wiki/Cairokee" target="_blank" rel="noopener">en.wikipedia.org</a>. Accessed 1 Dec. 2026.</p>
-      <p>Cairokee, with Hany Adel. "Voice of Freedom" ("Sout El Horeya"). 10 Feb. 2011. <i>Politics, Popular Culture and the 2011 Egyptian Revolution</i>, <a href="https://egyptrevolution2011.ac.uk/items/show/7" target="_blank" rel="noopener">egyptrevolution2011.ac.uk</a>.</p>
+      <p>Cairokee, with Hany Adel. "Voice of Freedom" ("Sout El Horeya"). 10 Feb. 2011. <i>Politics, Popular Culture and the 2011 Egyptian Revolution</i>, <a href="https://egyptrevolution2011.ac.uk/items/show/7" target="_blank" rel="noopener">egyptrevolution2011.ac.uk</a>; video on <a href="https://www.youtube.com/watch?v=Fgw_zfLLvh8" target="_blank" rel="noopener">Amir Eid's YouTube channel</a>.</p>
+      <p>Cairokee and Aida El Ayouby. "Ya El Midan" ("Oh Square"). 2011, <a href="https://www.youtube.com/watch?v=umlJJFVgYVI" target="_blank" rel="noopener">YouTube</a>; <a href="https://egyptrevolution2011.ac.uk/items/show/11" target="_blank" rel="noopener">egyptrevolution2011.ac.uk</a>.</p>
       <p>Cairokee. "Matloob Zaeem." <i>Matloob Zaeem</i>, 2011, <a href="https://www.youtube.com/watch?v=-sSopg5XBAQ" target="_blank" rel="noopener">YouTube</a>.</p>
       <p>CEREMONY. "Port Said Stadium Massacre 2012: The Road to Tragedy | Part 1." <i>YouTube</i>, <a href="https://www.youtube.com/watch?v=501lCZLSovY" target="_blank" rel="noopener">youtube.com</a>.</p>
       <p>De Smet, Brecht. <i>Gramsci on Tahrir: Revolution and Counter-Revolution in Egypt</i>. Pluto Press, 2016, <a href="https://library.oapen.org/bitstream/20.500.12657/26028/1/1004057.pdf" target="_blank" rel="noopener">open access</a>.</p>
@@ -758,7 +792,7 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
       <p>El-Fekki, Amira. "Ultras Groups Banned by Court Order." <i>Daily News Egypt</i>, 16 May 2015, <a href="https://www.dailynewsegypt.com/2015/05/16/ultras-groups-banned-by-court-order/" target="_blank" rel="noopener">dailynewsegypt.com</a>.</p>
       <p>Essam, Ramy. "Irhal" ("Leave"). 2011, <a href="https://www.youtube.com/watch?v=QrNIF4gLkvo" target="_blank" rel="noopener">YouTube</a>. ---. "Balaha." 2018, <a href="https://www.youtube.com/watch?v=FjBd_rvZr4U" target="_blank" rel="noopener">YouTube</a>.</p>
       <p>Gramsci, Antonio. <i>Selections from the Prison Notebooks</i>. Edited and translated by Quintin Hoare and Geoffrey Nowell Smith, International Publishers, 1971.</p>
-      <p>Imam, Sheikh, and Ahmed Fouad Negm. "Masr Yamma Ya Bahiyya." <a href="https://www.youtube.com/watch?v=J2Uy5o_rn_o" target="_blank" rel="noopener">YouTube</a>.</p>
+      <p>Imam, Sheikh, and Mohsena Tawfik. "Masr Yamma Ya Bahiyya." Lyrics by Ahmed Fouad Negm, <a href="https://www.youtube.com/watch?v=JScL2Vg9wFY" target="_blank" rel="noopener">YouTube</a>.</p>
       <p>Inskeep, Steve. "Ramy Essam: The Singer of the Egyptian Revolution." <i>NPR</i>, 15 Mar. 2011, <a href="https://www.npr.org/2011/03/15/134538629/ramy-esam-the-singer-of-the-egyptian-revolution" target="_blank" rel="noopener">npr.org</a>.</p>
       <p>Maher, Hatem. "Egyptian Sense of Humour Prevails in Revolution." <i>Ahram Online</i>, 2011, <a href="https://english.ahram.org.eg/News/5907.aspx" target="_blank" rel="noopener">english.ahram.org.eg</a>.</p>
       <p>Mounir, Mohamed. "Ezzay." 2010, <a href="https://www.youtube.com/watch?v=4GETehyPo2Y" target="_blank" rel="noopener">YouTube</a>.</p>
@@ -772,9 +806,7 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
       <p>"The Ultras and the Egyptian Revolution." <i>Ahram Online</i>, 2012, <a href="https://english.ahram.org.eg/News/33702.aspx" target="_blank" rel="noopener">english.ahram.org.eg</a>.</p>
       <p>"قائمة شهداء بورسعيد" (list of the Port Said martyrs, as published by Ultras Ahlawy). <i>El Balad</i>, 21 Oct. 2012, <a href="https://www.elbalad.news/294177" target="_blank" rel="noopener">elbalad.news</a>.</p>
       <h3>Photos and sound</h3>
-      <p>Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Sheikh_Imam.gif" target="_blank" rel="noopener">Sheikh Imam</a> (public domain); Essam Sharaf, <a href="https://commons.wikimedia.org/wiki/File:2011_Egyptian_Protests_showing_%22Leave%22_Banner.jpg" target="_blank" rel="noopener">"Leave" banner</a> (CC BY-SA 3.0); Lilian Wagdy, <a href="https://commons.wikimedia.org/wiki/File:Ramy_Essam.jpg" target="_blank" rel="noopener">Ramy Essam</a> (CC BY 2.0); Jonathan Rashad, <a href="https://commons.wikimedia.org/wiki/File:Tahrir_Square_on_February11.png" target="_blank" rel="noopener">Tahrir Square on 11 February 2011</a> (CC BY 2.0); Alisdare Hickson, <a href="https://commons.wikimedia.org/wiki/File:Tahrir_Square_29_January_2011_-_%22The_people_and_the_army_are_one_hand%22_(40339040312).jpg" target="_blank" rel="noopener">Tahrir Square, 29 January 2011</a> (CC BY-SA 2.0). Other stills from the CEREMONY documentary and Egyptian TV clips shared on TikTok. Background crowd sound: Ultras Ahlawy chants recorded in the stands, from TikTok. Songs play from their YouTube uploads; no lyrics are reproduced.</p>
-      <h3>Acknowledgment of AI use</h3>
-      <p>I used Claude, an AI assistant, to research, write and build this website, starting from the sources and arguments of my Essay 1 (political humor as a hidden transcript) and Essay 2 (the songs of Tahrir and Gramsci).</p>
+      <p>Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Sheikh_Imam.gif" target="_blank" rel="noopener">Sheikh Imam</a> (public domain); Essam Sharaf, <a href="https://commons.wikimedia.org/wiki/File:2011_Egyptian_Protests_showing_%22Leave%22_Banner.jpg" target="_blank" rel="noopener">"Leave" banner</a> (CC BY-SA 3.0); Lilian Wagdy, <a href="https://commons.wikimedia.org/wiki/File:Ramy_Essam.jpg" target="_blank" rel="noopener">Ramy Essam</a> (CC BY 2.0); Jonathan Rashad, <a href="https://commons.wikimedia.org/wiki/File:Tahrir_Square_on_February11.png" target="_blank" rel="noopener">Tahrir Square on 11 February 2011</a> (CC BY 2.0); Alisdare Hickson, <a href="https://commons.wikimedia.org/wiki/File:Tahrir_Square_29_January_2011_-_%22The_people_and_the_army_are_one_hand%22_(40339040312).jpg" target="_blank" rel="noopener">Tahrir Square, 29 January 2011</a> (CC BY-SA 2.0). Other stills from the CEREMONY documentary and Egyptian TV clips shared on TikTok. Soundtrack: "Ya El Midan," Cairokee and Aida El Ayouby (2011). Each section's song plays from its YouTube upload, starting at the part YouTube viewers replay most. Crowd sound in "Add your voice": Ultras Ahlawy chants recorded in the stands, from TikTok. No lyrics are reproduced.</p>
       <p style="text-indent:0;padding-left:0;margin-top:14px"><a href="#top" id="totop">↑ Back to the start of the journey</a></p>
     </div>
   </div>
@@ -824,7 +856,7 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
   function setVol(v) { bars.forEach(function (b, i) { b.classList.toggle('on', i < v); }); }
 
   /* ---------- Audio ---------- */
-  var ctx = null, master = null, tracks = {}, soundOn = false, chantLevel = 0, songPlaying = false;
+  var ctx = null, master = null, tracks = {}, soundOn = false, chantLevel = 0, songOn = null, ytOK = false;
   var sndBtn = document.getElementById('snd');
   function mkTrack(src) {
     var el = new Audio(src); el.loop = true; el.preload = 'auto';
@@ -863,20 +895,25 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
   var curSound = 'none';
   function applySound(name) {
     curSound = name;
+    syncBg(name === 'cut');
     if (!ctx) return;
+    if (ytOK && name !== 'voices') { setT('ultras', 0, 400, name === 'cut'); setT('stadium', 0, 400, name === 'cut'); return; }
     if (name === 'cut') { setT('ultras', 0, 300, true); setT('stadium', 0, 300, true); return; }
     if (name === 'voices') { voiceSound(); return; }
     (PROFILES[name] || PROFILES.none).forEach(function (p) { setT(p[0], p[1], p[2]); });
   }
   function voiceSound() { var x = chantLevel / 6; setT('ultras', 0.1 + x * 0.65, 450 + x * x * 19500); setT('stadium', x > 0.8 ? 0.35 : 0, 20000); }
-  function setMaster() { if (master) master.gain.setTargetAtTime(soundOn && !songPlaying ? 1 : 0, ctx.currentTime, 0.25); }
+  function setMaster() { if (master) master.gain.setTargetAtTime(soundOn && !songOn ? 1 : 0, ctx.currentTime, 0.25); }
   function setSound(on) {
     soundOn = on;
     if (on) { initAudio(); if (ctx && ctx.state === 'suspended') ctx.resume(); }
     setMaster();
     sndBtn.setAttribute('aria-pressed', String(on));
     sndBtn.textContent = on ? '♪ Sound on' : '♪ Sound off';
-    if (on) applySound(curSound);
+    if (on) bgAllowed = true;
+    showDock();
+    if (on) applySound(curSound); else { if (songOn && songOn._auto) stopSong(songOn); syncBg(); }
+    if (on && cur >= 0) autoSong(stations[cur]);
   }
   sndBtn.addEventListener('click', function () { setSound(!soundOn); });
   function startJourney(withSound) {
@@ -887,22 +924,105 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
   document.getElementById('begin-quiet').addEventListener('click', function () { startJourney(false); });
   document.getElementById('totop').addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduce() ? 'auto' : 'smooth' }); });
 
-  /* ---------- Song players ---------- */
+  /* ---------- Soundtrack: Ya El Midan + each section's song (YouTube IFrame API) ---------- */
+  var BG_ID = 'umlJJFVgYVI';
+  // How loud Ya El Midan sits under each part of the journey (0 = paused).
+  var BGVOL = { none: 70, whisper: 45, stands: 70, chant: 90, voices: 0, camels: 80, victory: 85, army: 55, cut: 0, silence: 28, 'return': 50 };
+  var dock = document.getElementById('dock'), dockState = document.getElementById('dockstate'), pill = document.getElementById('dockpill');
+  var bg = null, bgReady = false, bgVol = 0, bgFade = null, bgAllowed = true;
   var songs = Array.prototype.slice.call(document.querySelectorAll('.song'));
-  function stopSongs(except) {
-    songs.forEach(function (s) {
-      if (s === except) return;
-      if (s.classList.contains('playing')) { var f = s.querySelector('iframe'); f.src = 'about:blank'; s.classList.remove('playing'); }
+
+  function showDock() {
+    var on = ytOK && soundOn && bgAllowed;
+    dock.hidden = !on;
+    pill.hidden = !(ytOK && !on);
+  }
+  function bgTarget() {
+    if (!soundOn || !bgAllowed || songOn) return 0;
+    var v = BGVOL[curSound]; return v == null ? 60 : v;
+  }
+  function bgState() { try { return bg.getPlayerState(); } catch (e) { return -1; } }
+  function syncBg(hard) {
+    if (!bgReady) return;
+    var t = bgTarget();
+    clearInterval(bgFade);
+    if (t > 0 && bgState() !== 1 && bgState() !== 3) { if (bgVol > t) bgVol = 0; bg.setVolume(bgVol); bg.playVideo(); }
+    var step = function () {
+      var d = t - bgVol;
+      if (hard || Math.abs(d) <= 3) { bgVol = t; bg.setVolume(t); if (t === 0) bg.pauseVideo(); clearInterval(bgFade); return true; }
+      bgVol += d > 0 ? 3 : -4; bg.setVolume(bgVol); return false;
+    };
+    if (!step()) bgFade = setInterval(step, 60);
+    dock.classList.toggle('paused', t === 0);
+    dockState.innerHTML = !soundOn ? 'Sound is off' : songOn ? 'Paused while <b>' + songOn.getAttribute('data-name') + '</b> plays' : t === 0 ? 'Quiet for this moment' : t < 40 ? 'Playing, quietly' : 'Playing';
+  }
+
+  function loadYT() {
+    if (!EMBED) return;
+    window.onYouTubeIframeAPIReady = function () {
+      ytOK = true; showDock();
+      bg = new YT.Player('bgplayer', {
+        videoId: BG_ID, host: 'https://www.youtube-nocookie.com',
+        playerVars: { rel: 0, modestbranding: 1, playsinline: 1, loop: 1, playlist: BG_ID },
+        events: { onReady: function () { bgReady = true; bg.setVolume(0); syncBg(); } }
+      });
+    };
+    var t = document.createElement('script'); t.src = 'https://www.youtube.com/iframe_api'; t.async = true;
+    document.head.appendChild(t);
+  }
+  loadYT();
+
+  document.getElementById('dockhide').addEventListener('click', function () { bgAllowed = false; showDock(); syncBg(); });
+  pill.addEventListener('click', function () { bgAllowed = true; if (!soundOn) setSound(true); else { showDock(); syncBg(); } });
+
+  function songPlayer(s, cb) {
+    if (s._p) { if (s._ready) cb(s._p); else s._cb = cb; return; }
+    var start = +s.getAttribute('data-start') || 0, len = +s.getAttribute('data-len') || 60;
+    s._cb = cb;
+    s._p = new YT.Player(s.querySelector('.yt-holder'), {
+      videoId: s.getAttribute('data-yt'), host: 'https://www.youtube-nocookie.com',
+      playerVars: { start: start, end: start + len, rel: 0, modestbranding: 1, playsinline: 1 },
+      events: {
+        onReady: function () { s._ready = true; if (s._cb) { var c = s._cb; s._cb = null; c(s._p); } },
+        onStateChange: function (e) {
+          if (e.data === 1 && songOn !== s) { if (songOn) stopSong(songOn); songOn = s; s.classList.add('playing'); setMaster(); syncBg(); }
+          else if ((e.data === 0 || e.data === 2) && songOn === s && !s._stopping) { songOn = null; setMaster(); syncBg(); }
+        }
+      }
     });
+  }
+  function playSong(s, auto) {
+    songs.forEach(function (x) { if (x !== s && x.classList.contains('playing')) stopSong(x); });
+    s._auto = auto; s._stopping = false; s.classList.add('playing'); songOn = s; setMaster(); syncBg();
+    var start = +s.getAttribute('data-start') || 0;
+    songPlayer(s, function (p) { clearInterval(s._fade); p.setVolume(100); p.seekTo(start, true); p.playVideo(); });
+    clearTimeout(s._watch);
+    // If the browser blocks autoplay, give the soundtrack back and leave the player for a tap.
+    if (auto) s._watch = setTimeout(function () {
+      if (songOn !== s || !s._p || !s._ready) return;
+      var st = s._p.getPlayerState(); if (st !== 1 && st !== 3) { songOn = null; setMaster(); syncBg(); }
+    }, 5000);
+  }
+  function stopSong(s) {
+    clearTimeout(s._watch); s._cb = null;
+    if (songOn === s) songOn = null;
+    s.classList.remove('playing');
+    if (s._p && s._ready) {
+      var p = s._p, v = 100; s._stopping = true; clearInterval(s._fade);
+      s._fade = setInterval(function () { v -= 12; if (v <= 0) { clearInterval(s._fade); p.pauseVideo(); s._stopping = false; } else p.setVolume(v); }, 50);
+    }
+    setMaster(); syncBg();
+  }
+  function autoSong(st) {
+    if (!soundOn || !ytOK) return;
+    var s = st.querySelector('.song');
+    if (s && songOn !== s) playSong(s, true);
   }
   songs.forEach(function (s) {
     var id = s.getAttribute('data-yt');
     s.querySelector('.thumb').addEventListener('click', function () {
-      if (!EMBED) { window.open('https://www.youtube.com/watch?v=' + id, '_blank', 'noopener'); return; }
-      stopSongs(s);
-      var f = s.querySelector('iframe');
-      f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&modestbranding=1';
-      s.classList.add('playing'); songPlaying = true; setMaster();
+      if (!EMBED || !ytOK) { window.open('https://www.youtube.com/watch?v=' + id, '_blank', 'noopener'); return; }
+      playSong(s, false);
     });
   });
 
@@ -915,8 +1035,8 @@ input[type="range"] { width: 100%; accent-color: var(--red); }
     if (s.id === 'join') setVol(Math.min(16, 3 + chantLevel * 2)); else setVol(parseInt(s.getAttribute('data-vol'), 10) || 0);
     applySound(s.getAttribute('data-sound'));
     where.innerHTML = '<b>' + s.getAttribute('data-year') + '</b> · ' + s.getAttribute('data-act');
-    var playing = songs.filter(function (x) { return x.classList.contains('playing'); })[0];
-    if (playing && !s.contains(playing)) { stopSongs(null); songPlaying = false; setMaster(); }
+    songs.forEach(function (x) { if (x.classList.contains('playing') && !s.contains(x)) stopSong(x); });
+    autoSong(s);
     if (s.id === 'irhal') startSteps(); else stopSteps();
     marks.forEach(function (m) {
       var idx = stations.indexOf(m.s);
